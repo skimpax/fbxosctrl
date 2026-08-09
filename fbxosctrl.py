@@ -165,7 +165,7 @@ class FbxConfiguration:
         url = '{freebox_addr}{api_base_url}v{major_api_version}'.format(
             freebox_addr=self.freebox_address,
             api_base_url=self._addr_params['api_base_url'],
-            major_api_version=self._addr_params['api_version'][:1])
+            major_api_version=self._addr_params['api_version'].split('.')[0])
         if api_url:
             if api_url[0] != '/':
                 url += '/'
