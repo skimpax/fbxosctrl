@@ -943,7 +943,10 @@ class FbxServiceDhcp(FbxService):
         resp = self._http.get(uri)
 
         if not resp.success:
-            raise FbxException('Request failure: {}'.format(resp))
+            if resp.error_code in ('service_unavailable', 'dhcp_disabled', 'internal_error'):
+                print('DHCP server is disabled (likely Bridge Mode). No leases to display.')
+                return 0
+            raise FbxException('Request failure: {} - {}'.format(resp.error_code, resp.error_msg))
 
         # json response format
         if self._conf.resp_as_json:
