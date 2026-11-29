@@ -1262,10 +1262,10 @@ class FreeboxOSCtrl:
 
 
 class FreeboxOSCli:
-    """ Command line (cli) interpreter and dispatch commands to controller """
+    """Command line (cli) interpreter and dispatch commands to controller"""
 
     def __init__(self, controller):
-        """ Constructor """
+        """Constructor"""
         self._ctrl = controller
         # Configure parser
         self._parser = argparse.ArgumentParser(
@@ -1382,7 +1382,7 @@ class FreeboxOSCli:
             help='Load port forwardind config from yaml file')
         """
         #### TODO:    START - Arguments to implement
-        #self._parser.add_argument( '-c', nargs=1, dest='conf_path', default='.', help=...')
+        # self._parser.add_argument( '-c', nargs=1, dest='conf_path', default='.', help=...')
         group.add_argument(   # TODO: implement ...
             #'--delete-pfwds',
             '-D',
@@ -1577,7 +1577,7 @@ def main():
 
     args = cli.parse_args(sys.argv[1:])
 
-    want_regapp = "regapp" in args
+    want_regapp = 'regapp' in args
     ctrl.conf.load(want_regapp)
 
     rc = cli.dispatch(args)
