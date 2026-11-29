@@ -180,6 +180,181 @@ class FbxServiceAuth(FbxService):
             else:
                 print("NOK")
 
+class FbxServiceSystem(FbxService):
+    """System domain"""
+
+    def reboot(self):
+        """Reboot the freebox server now!"""
+        log(">>> reboot")
+        uri = "/system/reboot/"
+        self._http.post(uri, timeout=3)
+        return True
+
+    def get_system_info(self):
+        """Retrieve the system info"""
+        uri = "/system"
+        resp = self._http.get(uri)
+
+        if self._conf.resp_as_json:
+            return resp.whole_content
+
+        print("Server info:")
+        print(
+            " - Model:     {}".format(
+                resp.result["model_info"]["pretty_name"]
+            )
+        )
+        print(" - MAC:       {}".format(resp.result["mac"]))
+        print(" - Firmware:  {}".format(resp.result["firmware_version"]))
+        print(" - Uptime:    {}".format(resp.result["uptime"]))
+        print(" - Sensors:")
+        for sensor in resp.result["sensors"]:
+            unit = "°C" if sensor["id"].startswith("temp_") else ""
+            print(
+                "   - {:20} {}{}".format(
+                    sensor["name"] + ":", sensor["value"], unit
+                )
+            )
+        return True
+
+
+class FbxServiceConnection(FbxService):
+    """Connection domain"""
+
+    @staticmethod
+    def rate_to_human_readable(bps):
+        """Convert bits per seconds to human readable format"""
+        if bps > 1000000:
+            return "{:.2f} Mb/s ({:.1f} MB/s)".format(
+                bps / 1000000, bps / 1000000 / 8
+            )
+        elif bps > 1000:
+            return "{:.1f} Kb/s ({:.1f} KB/s)".format(
+                bps / 1000, bps / 1000 / 8
+            )
+        elif bps:
+            return "{} b/s ({} B/s)".format(bps, bps / 8)
+        return "0 b/s (0 B/s)"
+
+    def get_line_ethernet_info(self):
+        uri = "/connection"
+        resp = self._http.get(uri)
+
+        if self._conf.resp_as_json:
+            return resp.whole_content
+
+        print("Ethernet info:")
+        print(" - Info:")
+        print("   - IPv4:   {}".format(resp.result["ipv4"]))
+        print("   - IPv6:   {}".format(resp.result["ipv6"]))
+        print("   - Media:  {}".format(resp.result["media"]))
+        print("   - State:  {}".format(resp.result["state"]))
+        print(" - Down:")
+        print(
+            "   - Bandwidth:     {}".format(
+                FbxServiceConnection.rate_to_human_readable(
+                    resp.result["bandwidth_down"]
+                )
+            )
+        )
+        print(
+            "   - Current rate:  {}".format(
+                FbxServiceConnection.rate_to_human_readable(
+                    resp.result["rate_down"]
+                )
+            )
+        )
+        print(" - Up:")
+        print(
+            "   - Bandwidth:     {}".format(
+                FbxServiceConnection.rate_to_human_readable(
+                    resp.result["bandwidth_up"]
+                )
+            )
+        )
+        print(
+            "   - Current rate:  {}".format(
+                FbxServiceConnection.rate_to_human_readable(
+                    resp.result["rate_up"]
+                )
+            )
+        )
+        return True
+
+    def get_line_media_info(self):
+        """Retrieve xDSL or FTTH info"""
+        uri = "/connection"
+        resp = self._http.get(uri)
+
+        if resp.result["media"] == "ftth":
+            return self._get_ftth_info()
+        return self._get_xdsl_info()
+
+    def _get_xdsl_info(self):
+        """Retrieve the xDSL info"""
+        uri = "/connection/xdsl"
+        resp = self._http.get(uri)
+
+        if self._conf.resp_as_json:
+            return resp.whole_content
+
+        print("xDSL info:")
+        print(" - Status:")
+        for k, v in resp.result["status"].items():
+            print("   - {:13} {}".format(k + ":", v))
+        down = resp.result["down"]
+        print(" - Down:")
+        print(
+            "   - Max Rate:     {}".format(
+                FbxServiceConnection.rate_to_human_readable(down["rate"] * 1000)
+            )
+        )
+        print("   - Attenuation:  {} dB".format(down["attn_10"] / 10))
+        print("   - Noise margin: {} dB".format(down["snr_10"] / 10))
+        up = resp.result["up"]
+        print(" - Up:")
+        print(
+            "   - Max Rate:     {}".format(
+                FbxServiceConnection.rate_to_human_readable(up["rate"] * 1000)
+            )
+        )
+        print("   - Attenuation:  {} dB".format(up["attn_10"] / 10))
+        print("   - Noise margin: {} dB".format(up["snr_10"] / 10))
+        return True
+
+    def _get_ftth_info(self):
+        """Retrieve the FTTH info"""
+        uri = "/connection/ftth"
+        resp = self._http.get(uri)
+
+        if self._conf.resp_as_json:
+            return resp.whole_content
+
+        print("FTTH info:")
+        print(" - SFP Module:")
+        print("   - Model:     {}".format(resp.result["sfp_model"]))
+        print("   - Vendor     {}".format(resp.result["sfp_vendor"]))
+        print("   - Serial:    {}".format(resp.result["sfp_serial"]))
+        print(" - Status:")
+        print("   - Signal:    {}".format(resp.result["sfp_has_signal"]))
+        print("   - Alim:      {}".format(resp.result["sfp_alim_ok"]))
+        print(
+            "   - Power rep.:{}".format(resp.result["sfp_has_power_report"])
+        )
+        if not resp.result["link"]:
+            print("   - Link:      {}".format(resp.result["link"]))
+        else:
+            if "sfp_pwr_tx" in resp.result:
+                print(" - Link:")
+                print(resp.result)
+                print(
+                    "   - Tx:  {} dB".format(resp.result["sfp_pwr_tx"] / 100)
+                )
+                print(
+                    "   - Rx:  {} dB".format(resp.result["sfp_pwr_rx"] / 100)
+                )
+        return True
+
 
 class FbxServiceStorage(FbxService):
     """Storage domain"""
