@@ -180,6 +180,7 @@ class FbxServiceAuth(FbxService):
             else:
                 print("NOK")
 
+
 class FbxServiceSystem(FbxService):
     """System domain"""
 
@@ -1512,73 +1513,61 @@ class FreeboxOSCli:
         }
 
     def parse_args(self, argv):
-        """ Parse the parameters and execute the associated command """
+        """Parse the parameters and execute the associated command"""
         args = self._parser.parse_args(argv)
         argsdict = vars(args)
 
-        # Activate verbose mode if requested
-        if argsdict.get('v'):
+        if argsdict.get("v"):
             enable_log(True)
-        del argsdict['v']
+        del argsdict["v"]
 
-        # Activate json output if requested
-        if argsdict.get('j'):
+        if argsdict.get("j"):
             self._ctrl.conf.resp_as_json = True
-        del argsdict['j']
+        del argsdict["j"]
 
-        # Activate yaml output if requested
-        if argsdict.get('y'):
+        if argsdict.get("y"):
             self._ctrl.conf.resp_as_yaml = True
             self._ctrl.conf.resp_as_json = True
-        del argsdict['y']
+        del argsdict["y"]
 
-        # Activate read from archive
-        if argsdict.get('archive'):
+        if argsdict.get("archive"):
             self._ctrl.conf.resp_archive = True
-        del argsdict['archive']
+        del argsdict["archive"]
 
-        # Activate write to archive
-        if argsdict.get('save'):
+        if argsdict.get("save"):
             self._ctrl.conf.resp_save = True
-        del argsdict['save']
+        del argsdict["save"]
 
-        # Activate restore from archive
-        if argsdict.get('restore'):
+        if argsdict.get("restore"):
             self._ctrl.conf.resp_restore = True
-        del argsdict['restore']
+        del argsdict["restore"]
 
-        # Set configuration path (local directory by default)
-        conf_path = argsdict.get('conf_path')[0]
+        conf_path = argsdict.get("conf_path")[0]
         if not os.path.isdir(conf_path):
-            print('Configuration direcory does not exist: {}'.format(conf_path))
+            print(f"Configuration directory does not exist: {conf_path}")
             sys.exit(1)
         self._ctrl.conf.conf_path = conf_path
-        del argsdict['conf_path']
+        del argsdict["conf_path"]
 
-        yaml_path_list = argsdict.get('load_yaml')
-        #if len(yaml_path_list) != 0:
+        yaml_path_list = argsdict.get("load_yaml")
         if yaml_path_list:
             yaml_path = yaml_path_list[0]
-            if yaml_path != '':
+            if yaml_path != "":
                 if not os.path.isfile(yaml_path):
-                    print('yaml file does not exist: {}'.format(yaml_path))
+                    print(f"yaml file does not exist: {yaml_path}")
                     sys.exit(1)
-                #self._ctrl.conf.load_yaml = True
-                print(f'yaml_path={yaml_path}')
+                print(f"yaml_path={yaml_path}")
                 self._ctrl.conf.yaml_path = yaml_path
 
         return argsdict
 
     def dispatch(self, args):
-        """ Call controller action """
-        print(f'dispatch(self, {args}')
+        """Call controller action"""
+        print(f"dispatch(self, {args})")
         for cmd in args:
-            # retrieve callback associated to cmd and execute it, if not found
-            # display help
-            # Only invoke handler if args[cmd] != None: (avoid load_yaml None):
             if args[cmd]:
                 print(f"Calling handler for cmd='{cmd}'")
-                print(f"handler={ self._cmd_handlers.get(cmd) }")
+                print(f"handler={self._cmd_handlers.get(cmd)}")
                 return self._cmd_handlers.get(cmd, self._parser.print_help)()
 
 
@@ -1588,7 +1577,7 @@ def main():
 
     args = cli.parse_args(sys.argv[1:])
 
-    want_regapp = True if 'regapp' in args else False
+    want_regapp = "regapp" in args
     ctrl.conf.load(want_regapp)
 
     rc = cli.dispatch(args)
@@ -1596,19 +1585,6 @@ def main():
     sys.exit(rc)
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     main()
-    """
-    ctrl = FreeboxOSCtrl()
-    cli = FreeboxOSCli(ctrl)
-
-    args = cli.parse_args(sys.argv[1:])
-
-    want_regapp = True if 'regapp' in args else False
-    ctrl.conf.load(want_regapp)
-
-    rc = cli.dispatch(args)
-
-    sys.exit(rc)
-    """
 
