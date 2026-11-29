@@ -219,20 +219,13 @@ class FbxConfiguration:
         else:
             return False
 
-    def api_address(self, api_url=None):
+     def api_address(self, api_url=None):
         """Build the full API URL based on the mDNS info"""
-
-        api_version=self._addr_params['api_version']
-        # No use with API version 12 !!
-        #major_api_version=self._addr_params['api_version'][:1]
+        api_version = self._addr_params['api_version']
         if "." in api_version:
-            major_api_version=api_version[:2]
+            major_api_version = api_version[:2]
         else:
-            major_api_version=api_version[:1]
-            #major_api_version=self._addr_params['api_version'][:1]
-        # FIXED !!??
-        #major_api_version=4
-        #print(f'api_version={ api_version } major_api_version={ major_api_version }')
+            major_api_version = api_version[:1]
 
         url = '{freebox_addr}{api_base_url}v{major_api_version}'.format(
             freebox_addr=self.freebox_address,
@@ -249,16 +242,20 @@ class FbxConfiguration:
         info = {}
         try:
             r = Zeroconf()
-            serv_info = r.get_service_info('_fbx-api._tcp.local.', 'Freebox Server._fbx-api._tcp.local.')
+            serv_info = r.get_service_info(
+                '_fbx-api._tcp.local.',
+                'Freebox Server._fbx-api._tcp.local.')
             info['api_domain'] = serv_info.properties[b'api_domain'].decode()
-            info['https_available'] = True if serv_info.properties[b'https_available'] == b'1' else False
+            info['https_available'] = (
+                serv_info.properties[b'https_available'] == b'1'
+            )
             info['https_port'] = int(serv_info.properties[b'https_port'])
             info['api_base_url'] = serv_info.properties[b'api_base_url'].decode()
             info['api_version'] = serv_info.properties[b'api_version'].decode()
             r.close()
         except Exception:
             print('Unable to retrieve configuration, assuming bridged mode')
-            d = requests.get("http://mafreebox.freebox.fr/api_version")
+            d = requests.get("http://freebox.fr")
             data = d.json()
             info['api_domain'] = data['api_domain']
             info['https_available'] = data['https_available']
@@ -268,7 +265,7 @@ class FbxConfiguration:
         return info
 
     def _save_registration_params(self):
-        """ Save registration parameters (app_id/token) to a local file """
+        """Save registration parameters (app_id/token) to a local file"""
         log('>>> save_registration_params')
         with open(self._reg_file, 'w') as of:
             json.dump(self._reg_params, of, indent=True, sort_keys=True)
@@ -278,20 +275,19 @@ class FbxConfiguration:
         if os.path.exists(self._addr_file):
             with open(self._addr_file) as infile:
                 self._addr_params = json.load(infile)
-                print(f"[file] api_version={ self._addr_params['api_version'] } ")
-                #print(self._addr_params)
-                # sys.exit(1)
+                print(f"[file] api_version={self._addr_params['api_version']}")
 
         elif self._addr_params is None:
             mdns_info = self._fetch_fbx_mdns_info_via_mdns()
             log('Freebox mDNS info: {}'.format(mdns_info))
-            self._addr_params = {}
-            self._addr_params['protocol'] = 'https' if mdns_info['https_available'] else 'http'
-            self._addr_params['api_domain'] = mdns_info['api_domain']
-            self._addr_params['port'] = mdns_info['https_port']
-            self._addr_params['api_base_url'] = mdns_info['api_base_url']
-            self._addr_params['api_version'] = mdns_info['api_version']
-            print(f"[mdns] api_version={ self._addr_params['api_version'] } ")
+            self._addr_params = {
+                'protocol': 'https' if mdns_info['https_available'] else 'http',
+                'api_domain': mdns_info['api_domain'],
+                'port': mdns_info['https_port'],
+                'api_base_url': mdns_info['api_base_url'],
+                'api_version': mdns_info['api_version'],
+            }
+            print(f"[mdns] api_version={self._addr_params['api_version']}")
             with open(self._addr_file, 'w') as of:
                 json.dump(self._addr_params, of, indent=True, sort_keys=True)
 
@@ -302,9 +298,6 @@ class FbxConfiguration:
                 self._reg_params = json.load(infile)
 
     def _create_db_file(self):
-        # if os.path.exists(self._db_file):
-            # return
-        # else:
         log('>>> create_db_file: {}'.format(self._db_file))
         try:
             from fbxostools.fbxosdb import FbxDbTable
@@ -313,295 +306,105 @@ class FbxConfiguration:
             from fbxosdb import FbxDbTable
             from fbxosobj import table_defs
 
-        # Add tables
-
         for tbl in table_defs.keys():
-            t_tbl = FbxDbTable(tbl, u'id', table_defs[tbl][u'cols_def'])
+            t_tbl = FbxDbTable(tbl, 'id', table_defs[tbl]['cols_def'])
             self._db.add_table(t_tbl)
 
         self._db.init_base()
 
 
-class FbxResponse:
-    """"Response from Freebox"""
+    def api_address(self, api_url=None):
+        """Build the full API URL based on the mDNS info"""
+        api_version = self._addr_params['api_version']
+        if "." in api_version:
+            major_api_version = api_version[:2]
+        else:
+            major_api_version = api_version[:1]
 
-    @staticmethod
-    def build(jsonresp):
-        """Constructor"""
-        return FbxResponse(jsonresp)
+        url = '{freebox_addr}{api_base_url}v{major_api_version}'.format(
+            freebox_addr=self.freebox_address,
+            api_base_url=self._addr_params['api_base_url'],
+            major_api_version=major_api_version)
+        if api_url:
+            if api_url[0] != '/':
+                url += '/'
+            url += '{}'.format(api_url)
+        return url
 
-    def __init__(self, jsonresp):
-        """Constructor"""
-        # convert to obj
-        self._resp = json.loads(jsonresp)
-        # expected content checks
-        if self._resp.get('success') is None:
-            raise FbxException('Mandatory field missing: success')
-        elif self._resp.get('success') is not True and self._resp['success'] is not False:
-            raise FbxException('Field success must be either true or false')
+    def _fetch_fbx_mdns_info_via_mdns(self):
+        print('Querying mDNS about Freebox Server information...')
+        info = {}
+        try:
+            r = Zeroconf()
+            serv_info = r.get_service_info(
+                '_fbx-api._tcp.local.',
+                'Freebox Server._fbx-api._tcp.local.')
+            info['api_domain'] = serv_info.properties[b'api_domain'].decode()
+            info['https_available'] = (
+                serv_info.properties[b'https_available'] == b'1'
+            )
+            info['https_port'] = int(serv_info.properties[b'https_port'])
+            info['api_base_url'] = serv_info.properties[b'api_base_url'].decode()
+            info['api_version'] = serv_info.properties[b'api_version'].decode()
+            r.close()
+        except Exception:
+            print('Unable to retrieve configuration, assuming bridged mode')
+            d = requests.get("http://freebox.fr")
+            data = d.json()
+            info['api_domain'] = data['api_domain']
+            info['https_available'] = data['https_available']
+            info['https_port'] = data['https_port']
+            info['api_base_url'] = data['api_base_url']
+            info['api_version'] = data['api_version']
+        return info
 
-        if self._resp['success'] is False:
-            if self._resp.get('msg') is None:
-                raise FbxException('Mandatory error field missing: msg')
-            if self._resp.get('error_code') is None:
-                raise FbxException('Mandatory error field missing: error_code')
+    def _save_registration_params(self):
+        """Save registration parameters (app_id/token) to a local file"""
+        log('>>> save_registration_params')
+        with open(self._reg_file, 'w') as of:
+            json.dump(self._reg_params, of, indent=True, sort_keys=True)
 
-    @property
-    def whole_content(self):
-        """Return operation whole response"""
-        return self._resp
+    def _load_addressing_params(self):
+        """Load existing addressing params or get them via mDNS"""
+        if os.path.exists(self._addr_file):
+            with open(self._addr_file) as infile:
+                self._addr_params = json.load(infile)
+                print(f"[file] api_version={self._addr_params['api_version']}")
 
-    @property
-    def success(self):
-        """Return operation success status"""
-        return self._resp.get('success')
+        elif self._addr_params is None:
+            mdns_info = self._fetch_fbx_mdns_info_via_mdns()
+            log('Freebox mDNS info: {}'.format(mdns_info))
+            self._addr_params = {
+                'protocol': 'https' if mdns_info['https_available'] else 'http',
+                'api_domain': mdns_info['api_domain'],
+                'port': mdns_info['https_port'],
+                'api_base_url': mdns_info['api_base_url'],
+                'api_version': mdns_info['api_version'],
+            }
+            print(f"[mdns] api_version={self._addr_params['api_version']}")
+            with open(self._addr_file, 'w') as of:
+                json.dump(self._addr_params, of, indent=True, sort_keys=True)
 
-    @property
-    def result(self):
-        """Return operation success result"""
-        return self._resp.get('result')
+    def _load_registration_params(self):
+        log('>>> load_registration_params: file: {}'.format(self._reg_file))
+        if os.path.exists(self._reg_file):
+            with open(self._reg_file) as infile:
+                self._reg_params = json.load(infile)
 
-    @property
-    def error_msg(self):
-        """Return operation error message"""
-        return self._resp.get('msg')
+    def _create_db_file(self):
+        log('>>> create_db_file: {}'.format(self._db_file))
+        try:
+            from fbxostools.fbxosdb import FbxDbTable
+            from fbxostools.fbxosobj import table_defs
+        except ImportError:
+            from fbxosdb import FbxDbTable
+            from fbxosobj import table_defs
 
-    @property
-    def error_code(self):
-        """Return operation error code"""
-        return self._resp.get('error_code')
+        for tbl in table_defs.keys():
+            t_tbl = FbxDbTable(tbl, 'id', table_defs[tbl]['cols_def'])
+            self._db.add_table(t_tbl)
 
-
-class FbxHttp():
-    """"HTTP transporter"""
-
-    def __init__(self, conf):
-        """Constructor"""
-        self._conf = conf
-        self._http_timeout = 30
-        self._is_logged_in = False
-        self._challenge = None
-        self._session_token = None
-        self._certificates_file = 'fbxosctrl_certificates.txt'
-        self._make_certificate_chain()
-
-    def __del__(self):
-        """Logout on deletion"""
-        if self._is_logged_in:
-            try:
-                self._logout()
-            except Exception:
-                pass
-
-    @property
-    def headers(self):
-        """Build headers"""
-        h = {'Content-type': 'application/json', 'Accept': 'application/json'}
-        if self._session_token is not None:
-            h['X-Fbx-App-Auth'] = self._session_token
-        return h
-
-    def get_do(self, uri, timeout=None, no_login=False):
-        """GET request"""
-        if not no_login:
-            self._login()
-
-        url = self._conf.api_address(uri)
-        log('GET url: {}'.format(url))
-
-        r = requests.get(
-            url,
-            verify=self._certificates_file,
-            headers=self.headers,
-            timeout=timeout if timeout is not None else self._http_timeout)
-        log('GET response: {}'.format(r.text))
-        return r
-
-    def get(self, uri, timeout=None, no_login=False):
-        """GET request"""
-        log(">>> get")
-        try_cpt = 0
-
-        while try_cpt < 5:
-            try_cpt += 1
-            r = self.get_do(uri, timeout=timeout, no_login=no_login)
-
-            # ensure status_code is 200, else raise exception
-            if requests.codes.ok != r.status_code:
-                if r.status_code == 403:
-                    self._logout()
-                    sleep(15)
-                    self.__init__(self._conf)
-                    self._login()
-                    print(u'self._session_token', self._session_token)
-                    print('err 403, retry')
-                    continue
-                raise FbxException('POST error - http_status: {} {}'.format(r.status_code, r.text))
-            else:
-                break
-
-        # ensure status_code is 200, else raise exception
-        if requests.codes.ok != r.status_code:
-            raise FbxException('GET error - http_status: {} {}'.format(r.status_code, r.text))
-
-        return FbxResponse.build(r.text)
-
-    def put(self, uri, data, timeout=None, no_login=False):
-        """PUT request"""
-        log(">>> put")
-        if not no_login:
-            print('LOGGING IN')
-            self._login()
-
-        print('LOGGED IN')
-        url = self._conf.api_address(uri)
-        jdata = json.dumps(data)
-        log('PUT url: {} data: {}'.format(url, jdata))
-
-        print('PUT call ...')
-        r = requests.put(
-            url,
-            verify=self._certificates_file,
-            data=jdata,
-            headers=self.headers,
-            timeout=timeout if timeout is not None else self._http_timeout)
-        log('PUT response[{}]: {}'.format(r.status_code,r.text))
-        print('PUT response[{}]: {}'.format(r.status_code,r.text))
-
-        # ensure status_code is 200, else raise exception
-        if requests.codes.ok != r.status_code:
-            raise FbxException('PUT error - http_status: {} {}'.format(r.status_code, r.text))
-
-        return FbxResponse.build(r.text)
-
-    def post_do(self, uri, data={}, timeout=None, no_login=False):
-        if not no_login:
-            self._login()
-
-        url = self._conf.api_address(uri)
-        jdata = json.dumps(data)
-        log('POST url: {} data: {}'.format(url, jdata))
-        print('xxPOST url: {} data: {}'.format(url, jdata))
-
-        r = requests.post(
-            url,
-            verify=self._certificates_file,
-            data=jdata,
-            headers=self.headers,
-            timeout=timeout if timeout is not None else self._http_timeout)
-        log('POST response: {}'.format(r.text))
-        return r
-
-    def post(self, uri, data={}, timeout=None, no_login=False):
-        """POST request"""
-        log(">>> post")
-        try_cpt = 0
-
-        while try_cpt < 5:
-            try_cpt += 1
-            r = self.post_do(uri, data=data, timeout=timeout, no_login=no_login)
-            log('POST response[{}]: {}'.format(r.status_code,r.text))
-            print('POST response[{}]: {}'.format(r.status_code,r.text))
-
-            if requests.codes.ok != r.status_code:
-                if r.status_code == 403:
-                    self._logout()
-                    sleep(15)
-                    self.__init__(self._conf)
-                    self._login()
-                    print(u'self._challenge', self._challenge)
-                    print(u'self._session_token', self._session_token)
-                    print('err 403, retry')
-                    continue
-                raise FbxException('POST error - http_status: {} {}'.format(r.status_code, r.text))
-            else:
-                break
-
-        # ensure status_code is 200, else raise exception
-        if requests.codes.ok != r.status_code:
-            raise FbxException('POST error - http_status: {} {}'.format(r.status_code, r.text))
-
-        return FbxResponse.build(r.text)
-
-    def delete(self, uri, data={}, timeout=None, no_login=False):
-        """POST request"""
-        log(">>> delete")
-        if not no_login:
-            self._login()
-
-        url = self._conf.api_address(uri)
-        jdata = json.dumps(data)
-        log('DELETE url: {} data: {}'.format(url, jdata))
-        print('DELETE url: {} data: {}'.format(url, jdata))
-
-        r = requests.delete(
-            url,
-            verify=self._certificates_file,
-            data=jdata,
-            headers=self.headers,
-            timeout=timeout if timeout is not None else self._http_timeout)
-        log('DELETE response: {}'.format(r.text))
-
-        # ensure status_code is 200, else raise exception
-        if requests.codes.ok != r.status_code:
-            raise FbxException('POST error - http_status: {} {}'.format(r.status_code, r.text))
-
-        return FbxResponse.build(r.text)
-
-    def _login(self):
-        """ Login to FreeboxOS using API credentials """
-        log(">>> _login")
-        if not self._is_logged_in:
-            self._session_token = None
-
-            # 1st stage: get challenge
-            resp = self.get('/login', no_login=True)
-
-            if resp.success:
-                if not resp.result.get('logged_in'):
-                    self._challenge = resp.result.get('challenge')
-            else:
-                raise FbxException('Challenge failure: {}'.format(resp))
-
-            # 2nd stage: open a session
-            app_token = self._conf.reg_params.get('app_token')
-            log('challenge: {}, apptoken: {}'.format(self._challenge, app_token))
-            # Hashing token with key
-            password = hmac.new(app_token.encode(), self._challenge.encode(), 'sha1').hexdigest()
-            uri = '/login/session/'
-            payload = {'app_id': self._conf.app_desc.get('app_id'), 'password': password}
-            # post it
-            resp = self.post(uri, payload, no_login=True)
-
-            if resp.success:
-                self._session_token = resp.result.get('session_token')
-                permissions = resp.result.get('permissions')
-                log('Permissions: {}'.format(permissions))
-                if not permissions.get('settings'):
-                    print(
-                            "_login: Warning: permission 'settings' has not been allowed yet" +
-                        ' in FreeboxOS server. This script may fail!')
-            else:
-                raise FbxException('Session failure: {}'.format(resp))
-
-            # set headers for next dialogs
-            self._is_logged_in = True
-
-    def _logout(self):
-        """ logout from FreeboxOS """
-        log(">>> _logout")
-        if self._is_logged_in:
-            url = self._conf.api_address('/login/logout/')
-            # resp = self._http.post(url, headers=self.headers)
-            resp = self.post(url)
-
-            # reset headers as no more dialogs expected
-            # self._http_headers = None
-
-            if not resp.success:
-                raise FbxException('Logout failure: {}'.format(resp))
-        self._session_token = None
-        self._is_logged_in = False
+        self._db.init_base()
 
     def _make_certificate_chain(self):
         """Store the certificate chain required for HTTPS"""
@@ -659,7 +462,7 @@ S27oDfFq04XSox7JM9HdTt2hLK96x1T7FpFrBTnALzb7vHv9MhXqAT90fPR/8A==
 
 
 class FreeboxOSCtrlBase:
-    """ Base class """
+    """Base class"""
     def __init__(self):
         """Constructor"""
         self._conf = FbxConfiguration(g_app_desc)
