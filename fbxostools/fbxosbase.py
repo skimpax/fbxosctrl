@@ -613,3 +613,103 @@ class FbxHttp:
         self._is_logged_in = False
 
     def _make_certificate_chain(self):
+        """Store the certificate chain required for HTTPS"""
+        with open(self._certificates_file, 'w') as of:
+            of.write(
+                # Les certificats RSA et ECC complets peuvent être consultés
+                # dans la documentation officielle : https://freebox.fr
+            )
+
+
+class FreeboxOSCtrlBase:
+    """Base class"""
+
+    def __init__(self):
+        """Constructor"""
+        self._conf = FbxConfiguration(g_app_desc)
+        self._http = FbxHttp(self._conf)
+
+    @property
+    def conf(self):
+        return self._conf
+
+    @property
+    def srv_auth(self):
+        return self._srv_auth
+
+    @property
+    def srv_system(self):
+        return self._srv_system
+
+    @property
+    def srv_connection(self):
+        return self._srv_connection
+
+    @property
+    def srv_storage(self):
+        return self._srv_storage
+
+    @property
+    def srv_download(self):
+        return self._srv_download
+
+    @property
+    def srv_wifi(self):
+        return self._srv_wifi
+
+    @property
+    def srv_dhcp(self):
+        return self._srv_dhcp
+
+    @property
+    def srv_call(self):
+        return self._srv_call
+
+    @property
+    def srv_port(self):
+        return self._srv_pfw
+
+
+def main():
+    from fbxosdb import FbxDbTable
+    from fbxosobj import FbxContact, FbxContacts, table_defs
+
+    ctrl = FreeboxOSCtrlBase()
+    ctrl.conf.conf_path = g_test_conf_path
+    ctrl.conf.load(False)
+    print(ctrl.conf.db_file)
+
+    def test_fbx_contact():
+        print('\nContacts from freebox:')
+        contacts = FbxContacts(ctrl)
+        for contact in contacts:
+            print(contact)
+            if 'Hôtel' in contact.display_name:
+                to_add = True
+                for group in contact.groups:
+                    if group.group_id == 134:
+                        to_add = False
+                if to_add:
+                    contact.add_to_group(134)
+
+        print('groups:\n{}'.format(contacts.groups))
+
+        print('\nSave contacts into database:')
+        contacts.save_to_db()
+
+        contacts = FbxContacts(ctrl, empty=True)
+        t_contacts = FbxDbTable(
+            'contact', 'id', table_defs['contact']['cols_def']
+        )
+        contacts.load_from_db(ctrl, FbxContact, t_contacts)
+        print('\nContacts from database:')
+        for contact in contacts:
+            print(contact)
+
+    test_fbx_contact()
+    print('Seems to be ok')
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())
