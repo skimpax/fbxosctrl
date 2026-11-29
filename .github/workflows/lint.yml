@@ -1,0 +1,29 @@
+name: Lint Python (flake8)
+
+on:
+  push:
+    branches: [ master, main ]
+  pull_request:
+    branches: [ master, main ]
+
+jobs:
+  flake8:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Récupérer le code du dépôt
+        uses: actions/checkout@v4
+
+      - name: Configurer Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Installer flake8
+        run: |
+          python -m pip install --upgrade pip
+          pip install flake8
+
+      - name: Vérifier les conventions avec flake8
+        run: |
+          flake8 . --count --show-source --statistics
