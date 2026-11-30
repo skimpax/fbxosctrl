@@ -599,6 +599,9 @@ class FbxServiceDhcp(FbxService):
         if self._conf.resp_as_json is False:
             print('{} DHCP leases'.format(len(self._dyn_leases)))
 
+        if self._conf.resp_as_csv and self._conf.resp_archive is False:
+            return self._dyn_leases.to_csv()
+
         if self._conf.resp_save:
             self._dyn_leases.save_to_db()
 
@@ -1473,6 +1476,10 @@ class FreeboxOSCli:
             action='store_true',
             help='simply print Freebox Server reponse in JSON format')
         self._parser.add_argument(
+            '--csv',
+            action='store_true',
+            help='print Freebox Server response in CSV format')
+        self._parser.add_argument(
             '-c',
             nargs=1,
             dest='conf_path',
@@ -1699,6 +1706,11 @@ class FreeboxOSCli:
         if argsdict.get('j'):
             self._ctrl.conf.resp_as_json = True
         del argsdict['j']
+
+        # Activate csv output if requested
+        if argsdict.get('csv'):
+            self._ctrl.conf.resp_as_csv = True
+        del argsdict['csv']
 
         # Activate read from archive
         if argsdict.get('archive'):
