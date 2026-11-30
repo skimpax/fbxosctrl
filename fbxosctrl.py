@@ -156,6 +156,7 @@ class FbxServiceAuth(FbxService):
                 params = {
                     "app_token": resp.result.get("app_token"),
                     "track_id": resp.result.get("track_id"),
+                }
                 self._conf.reg_params = params
                 print(
                     "Now you have to accept this app on your Freebox server:" +
@@ -1775,6 +1776,5 @@ if __name__ == '__main__':
     ctrl.conf.load(want_regapp)
 
     rc = cli.dispatch(args)
-
     sys.exit(rc)
     """
