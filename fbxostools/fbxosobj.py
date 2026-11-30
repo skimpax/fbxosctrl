@@ -549,67 +549,67 @@ class FbxCall(FbxObj):
 
     @property
     def strdur(self):
-        return datetime.fromtimestamp(
-                self._duration).strftime('%M:%S')
+        return datetime.fromtimestamp(self._duration).strftime("%M:%S")
 
     @property
     def strnew(self):
-        return 'N' if self._new else "O"
+        return "N" if self._new else "O"
 
     @property
     def contact_id(self):
         return self._contact_id
 
     def __str__(self):
-        return '{}:{} {} {} {} {} {}'.format(self.id, self.strdate,
-                                             self.strnew,
-                                             self.tag, self.number,
-                                             self.strdur, self.naming)
+        return (
+            f"{self.id}:{self.strdate} {self.strnew} "
+            f"{self.tag} {self.number} {self.strdur} {self.naming}"
+        )
 
 
 class FbxCalls(FbxObjList):
 
     def __init__(self, ctrl, empty=False):
-        """ Phone call list"""
-        # init object
-        FbxObjList.__init__(self, ctrl=ctrl, empty=empty)
+        """ Phone call list."""
+        super().__init__(ctrl=ctrl, empty=empty)
         self._o_type = FbxCall
         self._ol_type = FbxCalls
-        self._table_name = u'call_log'
-        self._uri = '/call/log/'
+        self._table_name = "call_log"
+        self._uri = "/call/log/"
         self._log = ">>> get_phone_calls"
         # init object list
-        FbxObjList.init_list(self)
+        self.init_list()
 
 
 class FbxDhcpStaticLease(FbxObj):
-    """Call object"""
+    """DHCP static lease object."""
 
     def init(self):
         """Class specific initial processing"""
-        self._id_name = u'id'
-        self._table_name = u'static_lease'
-        self._uri = table_defs[self.table_name][u'uri']
-        self._cols_def = table_defs[self.table_name][u'cols_def']
-        self._table = FbxDbTable(self._table_name, u'id', self._cols_def)
+        self._id_name = "id"
+        self._table_name = "static_lease"
+        self._uri = table_defs[self.table_name]["uri"]
+        self._cols_def = table_defs[self.table_name]["cols_def"]
+        self._table = FbxDbTable(self._table_name, "id", self._cols_def
         self._init_from_data()
         if self._ctrl is not None:
             self._freebox_address = self._ctrl._conf.freebox_address
         else:
-            self._freebox_address = u''
+            self._freebox_address = ""
 
     def _init_from_data(self):
         if self._data is not None:
             if isinstance(self._data, dict):
-                self._id = self._data.get('id')
-                self._mac = self._data.get('mac')
-                self._comment = self._data.get('comment')
-                self._hostname = self._data.get('hostname')
-                self._ip = self._data.get('ip')
-                if 'host' in self._data and self._data.get('host').get('reachable'):
-                    self._reachable = True
-                    self._last_activity = self._data.get('host').get('last_activity')
-                    self._last_time_reachable = self._data.get('host').get('last_time_reachable')
+                self._id = self._data.get("id")
+                self._mac = self._data.get("mac")
+                self._comment = self._data.get("comment")
+                self._hostname = self._data.get("hostname")
+                self._ip = self._data.get("ip")
+                host = self._data.get("host")
+                if host and host.get("reachable"):
+                    self._last_activity = host.get("last_activity")
+                    self._last_time_reachable = host.get(
+                        "last_time_reachable"
+                    )
                 else:
                     self._reachable = False
                     self._last_activity = None
@@ -656,9 +656,10 @@ class FbxDhcpStaticLease(FbxObj):
     @property
     def str_last_activity(self):
         if self._last_activity is None:
-            return ''
-        return datetime.fromtimestamp(
-                self._last_activity).strftime('%d-%m-%Y %H:%M:%S')
+            return ""
+        return datetime.fromtimestamp(self._last_activity).strftime(
+            "%d-%m-%Y %H:%M:%S"
+        )
 
     @property
     def last_time_reachable(self):
@@ -667,59 +668,59 @@ class FbxDhcpStaticLease(FbxObj):
     @property
     def str_last_time_reachable(self):
         if self._last_time_reachable is None:
-            return ''
-        return datetime.fromtimestamp(
-                self._last_time_reachable).strftime('%d-%m-%Y %H:%M:%S')
+            return ""
+        return datetime.fromtimestamp(self._last_time_reachable).strftime(
+            "%d-%m-%Y %H:%M:%S"
+        )
 
     @property
     def src(self):
         return self._src
 
     def __str__(self):
-        data = 'id: {}, mac: {}, ip: {}, hostname: {}\n       reachable: {}, comment: {}'
-        data += '\n       last_activity: {}, last_time_reachable: {}'
-        data = data.format(self.id, self.mac, self.ip, self.hostname,
-                           self.reachable, self.comment, self.str_last_activity,
-                           self.str_last_time_reachable)
-        return data
+        return (
+            f"id: {self.id}, mac: {self.mac}, ip: {self.ip}, "
+            f"hostname: {self.hostname}\n"
+            f"       reachable: {self.reachable}, comment: {self.comment}\n"
+            f"       last_activity: {self.str_last_activity}, "
+            f"last_time_reachable: {self.str_last_time_reachable}"
+        )
 
 
 class FbxDhcpStaticLeases(FbxObjList):
 
     def __init__(self, ctrl, empty=False):
-        """ Phone call list"""
-        # init object
-        FbxObjList.__init__(self, ctrl=ctrl, empty=empty)
+        """Phone call list"""
+        super().__init__(ctrl=ctrl, empty=empty)
         self._o_type = FbxDhcpStaticLease
         self._ol_type = FbxDhcpStaticLeases
-        self._table_name = u'static_lease'
-        self._uri = '/dhcp/static_lease/'
+        self._table_name = "static_lease"
+        self._uri = "/dhcp/static_lease/"
         self._log = ">>> get_static_leases"
-        # init object list
-        FbxObjList.init_list(self)
+        self.init_list()
 
 
 class FbxGroup(FbxObj):
-    """Group object"""
+    """Group object."""
 
     def init(self):
-        """Class specific initial processing"""
-        self._id_name = u'id'
-        self._table_name = u'group'
-        self._uri = table_defs[self.table_name][u'uri']
-        self._cols_def = table_defs[self.table_name][u'cols_def']
-        self._table = FbxDbTable(self._table_name, u'id', self._cols_def)
+        """Class specific initial processing."""
+        self._id_name = "id"
+        self._table_name = "group"
+        self._uri = table_defs[self.table_name]["uri"]
+        self._cols_def = table_defs[self.table_name]["cols_def"]
+        self._table = FbxDbTable(self._table_name, "id", self._cols_def)
         self._init_from_data()
         if self._ctrl is not None:
             self._freebox_address = self._ctrl._conf.freebox_address
         else:
-            self._freebox_address = u''
+            self._freebox_address = ""
 
     def _init_from_data(self):
         if self._data is not None:
             if isinstance(self._data, dict):
-                self._id = self._data.get('id')
-                self._name = self._data.get('name')
+                self._id = self._data.get("id")
+                self._name = self._data.get("name")
             else:
                 self._id = self._data.id
                 self._name = self._data.name
@@ -733,27 +734,25 @@ class FbxGroup(FbxObj):
         return self._name
 
     def __str__(self):
-        data = 'id: {}, name: {}'.format(self.id, self.name)
-        return data
+        return f"id: {self.id}, name: {self.name}"
 
 
 class FbxGroups(FbxObjList):
+    """Groups list."""
 
     def __init__(self, ctrl, empty=False):
-        """ Groups list"""
-        # init object
-        FbxObjList.__init__(self, ctrl=ctrl, empty=empty)
+        super().__init__(ctrl=ctrl, empty=empty)
         self._o_type = FbxGroup
         self._ol_type = FbxGroups
-        self._table_name = u'group'
-        self._uri = '/group/'
+        self._table_name = "group"
+        self._uri = "/group/"
         self._log = ">>> get_groups"
         # init object list
-        FbxObjList.init_list(self)
+        self.init_list()
 
     def group_add(self, name):
-        """ Create new group"""
-        payload = {u'id': 0, u'name': name, u'nb_contact': 0}
+        """Create new group."""
+        payload = {"id": 0, "name": name, "nb_contact": 0}
         resp = self._http.post(self._uri, data=payload)
 
         if not resp.success:
