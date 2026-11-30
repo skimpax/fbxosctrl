@@ -34,7 +34,7 @@ def test_api_address_major_version():
     conf._addr_params["api_version"] = "8.0"
     assert (
         conf.api_address("/dhcp/static_lease/")
-        == "https://freebox.fr"
+        == "https://mafreebox.freebox.fr:443/api/v8/dhcp/static_lease/"
     )
 
 
@@ -120,8 +120,8 @@ def test_to_csv_export():
     csv_output = leases.to_csv()
     lines = csv_output.splitlines()
     assert len(lines) == 2
-    assert lines.startswith("mac;hostname;ip;")
-    assert "AA:BB:CC:DD:EE:FF;nas-test;192.168.0.32;3600" in lines
+    assert lines[0].startswith("mac;hostname;ip;")
+    assert "AA:BB:CC:DD:EE:FF;nas-test;192.168.0.32;3600" in lines[1]
 
 
 def test_cli_csv_flag_parsing(tmp_path):
