@@ -401,7 +401,7 @@ class FbxHttp:
         if not os.path.exists(cert_path):
             self._make_certificate_chain(cert_path)
         return cert_path
-    
+
     @property
     def headers(self):
         """Build headers"""
