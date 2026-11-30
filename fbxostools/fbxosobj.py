@@ -1010,7 +1010,7 @@ class FbxPortForwardings(FbxObjList):
         self._log = ">>> get_fw_redirs"
         # init object list
         if not empty:
-          FbxObjList.init_list(self)
+            FbxObjList.init_list(self)
 
         return
         print("DELETING ALL Portforwards ...")
@@ -1155,7 +1155,7 @@ class FbxDhcpDynamicLeases(FbxObjList):
         self._log = ">>> get_dynamic_leases"
         # init object list
         if not empty:
-          FbxObjList.init_list(self)
+            FbxObjList.init_list(self)
 
 
 class FbxDhcpDynamicLeaseX(FbxDhcpDynamicLease):
