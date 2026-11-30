@@ -569,7 +569,7 @@ class FbxCall(FbxObj):
 class FbxCalls(FbxObjList):
 
     def __init__(self, ctrl, empty=False):
-        """ Phone call list."""
+        """Phone call list."""
         super().__init__(ctrl=ctrl, empty=empty)
         self._o_type = FbxCall
         self._ol_type = FbxCalls
@@ -789,7 +789,7 @@ class FbxDhcpStaticLeaseX(FbxDhcpStaticLease):
         self._assign_time = None
         self._refresh_time = None
         super().__init__(ctrl, data)
-        """ List the DHCP leases on going"""
+        """List the DHCP leases on going"""
         self.init()
 
     def init(self):
@@ -830,26 +830,26 @@ class FbxDhcpStaticLeaseX(FbxDhcpStaticLease):
         )
 
     def __str__(self):
-        data = FbxDhcpStaticLease.__str__(self)
-        datax = '\n       lease_remaining : {}, assign_time : {}, refresh_time  : {}'
-        datax = datax.format(self.lease_remaining,
-                             self.str_assign_time,
-                             self.str_refresh_time
-                             )
-        return data+datax
+        base = super().__str__()
+        extra = (
+            f"\n       lease_remaining : {self.lease_remaining}, "
+            f"assign_time : {self.str_assign_time}, "
+            f"refresh_time  : {self.str_refresh_time}"
+        )
+        return f"{base}{extra}"
 
 
 class FbxDhcpStaticLeasesX(FbxObjList):
+    """Extended DHCP static leases list."""
 
     def __init__(self, ctrl, dyn_leases, empty=False):
-        """ Phone call list"""
+        """Phone call list"""
         self._dyn_leases = dyn_leases
-        # init object
-        FbxObjList.__init__(self, ctrl=ctrl, empty=empty)
+        super().__init__(ctrl=ctrl, empty=empty)
         self._o_type = FbxDhcpStaticLeaseX
         self._ol_type = FbxDhcpStaticLeasesX
-        self._table_name = u'static_lease'
-        self._uri = '/dhcp/static_lease/'
+        self._table_name = "static_lease"
+        self._uri = "/dhcp/static_lease/"
         self._log = ">>> get_static_leases"
         # init object list
         self.init_list()
@@ -877,7 +877,7 @@ class FbxDhcpStaticLeasesX(FbxObjList):
 
 
 class FbxPortForwarding(FbxObj):
-    """Call object"""
+    """Call object."""
 
     def init(self):
         """Class specific initial processing"""
@@ -980,7 +980,7 @@ class FbxPortForwarding(FbxObj):
 class FbxPortForwardings(FbxObjList):
 
     def __init__(self, ctrl, empty=False):
-        """ Phone call list"""
+        """Phone call list"""
         # init object
         FbxObjList.__init__(self, ctrl=ctrl, empty=empty)
         self._o_type = FbxPortForwarding
@@ -1007,7 +1007,7 @@ class FbxPortForwardings(FbxObjList):
             resp = self._http.delete(uri)
 
 class FbxDhcpDynamicLease(FbxObj):
-    """Call object"""
+    """Call object."""
 
     def init(self):
         """Class specific initial processing"""
@@ -1123,7 +1123,7 @@ class FbxDhcpDynamicLease(FbxObj):
 class FbxDhcpDynamicLeases(FbxObjList):
 
     def __init__(self, ctrl, empty=False):
-        """ Phone call list"""
+        """Phone call list"""
         # init object
         FbxObjList.__init__(self, ctrl=ctrl, empty=empty)
         self._o_type = FbxDhcpDynamicLease
@@ -1141,7 +1141,7 @@ class FbxDhcpDynamicLeaseX(FbxDhcpDynamicLease):
         self._st_leases = st_leases
         self._comment = ""
         FbxDhcpDynamicLease.__init__(self, ctrl, data)
-        """ List the DHCP leases on going"""
+        """List the DHCP leases on going"""
         self.init()
 
     def init(self):
@@ -1190,7 +1190,7 @@ class FbxDhcpDynamicLeasesX(FbxObjList):
 
 
 class FbxContact(FbxObj):
-    """Contact object"""
+    """Contact object."""
 
     def init(self):
         """Class specific initial processing"""
@@ -1316,7 +1316,7 @@ class FbxContact(FbxObj):
             self._groups.save_to_db()
 
     def add_to_group(self, group_id):
-        """ Add group to contact """
+        """Add group to contact """
         uri = u'/contact/addtogroup'
         payload = {u'id': 1, u'group_id': group_id, u'contact_id': self._id}
         resp = self._http.post(uri, data=payload)
@@ -1444,7 +1444,7 @@ class FbxContact(FbxObj):
 class FbxContacts(FbxObjList):
 
     def __init__(self, ctrl, empty=False):
-        """ Contact list"""
+        """Contact list"""
         # init object
         FbxObjList.__init__(self, ctrl=ctrl, empty=empty)
         self._o_type = FbxContact
@@ -1521,7 +1521,7 @@ class FbxContacts(FbxObjList):
 
 
 class FbxNumber(FbxObj):
-    """Number object"""
+    """Number object."""
 
     def init(self):
         """Class specific initial processing"""
@@ -1598,7 +1598,7 @@ class FbxNumber(FbxObj):
 class FbxNumbers(FbxObjList):
 
     def __init__(self, ctrl, data=None, empty=False):
-        """ Contact list"""
+        """Contact list"""
         # init object
         FbxObjList.__init__(self, ctrl=ctrl, empty=empty)
         self._o_type = FbxNumber
@@ -1624,7 +1624,7 @@ class FbxNumbers(FbxObjList):
 
 
 class FbxUrl(FbxObj):
-    """Number object"""
+    """Number object."""
 
     def init(self):
         """Class specific initial processing"""
@@ -1679,7 +1679,7 @@ class FbxUrl(FbxObj):
 class FbxUrls(FbxObjList):
 
     def __init__(self, ctrl, data=None, empty=False):
-        """ Contact list"""
+        """Contact list"""
         # init object
         FbxObjList.__init__(self, ctrl=ctrl, empty=empty)
         self._o_type = FbxUrl
@@ -1705,7 +1705,7 @@ class FbxUrls(FbxObjList):
 
 
 class FbxEmail(FbxObj):
-    """Number object"""
+    """Number object."""
 
     def init(self):
         """Class specific initial processing"""
@@ -1760,7 +1760,7 @@ class FbxEmail(FbxObj):
 class FbxEmails(FbxObjList):
 
     def __init__(self, ctrl, data=None, empty=False):
-        """ Contact list"""
+        """Contact list"""
         # init object
         FbxObjList.__init__(self, ctrl=ctrl, empty=empty)
         self._o_type = FbxEmail
@@ -1786,7 +1786,7 @@ class FbxEmails(FbxObjList):
 
 
 class FbxAddress(FbxObj):
-    """Number object"""
+    """Number object."""
 
     def init(self):
         """Class specific initial processing"""
@@ -1875,7 +1875,7 @@ class FbxAddress(FbxObj):
 class FbxAddresses(FbxObjList):
 
     def __init__(self, ctrl, data=None, empty=False):
-        """ Contact list"""
+        """Contact list"""
         # init object
         FbxObjList.__init__(self, ctrl=ctrl, empty=empty)
         self._o_type = FbxAddress
@@ -1901,7 +1901,7 @@ class FbxAddresses(FbxObjList):
 
 
 class FbxContactGroup(FbxObj):
-    """Number object"""
+    """Number object."""
 
     def init(self):
         """Class specific initial processing"""
@@ -1947,7 +1947,7 @@ class FbxContactGroup(FbxObj):
 class FbxContactGroups(FbxObjList):
 
     def __init__(self, ctrl, data=None, empty=False):
-        """ Contact list"""
+        """Contact list"""
         # init object
         FbxObjList.__init__(self, ctrl=ctrl, empty=empty)
         self._o_type = FbxContactGroup
