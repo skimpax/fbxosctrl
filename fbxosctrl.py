@@ -1053,7 +1053,7 @@ class FbxServicePortForwarding(FbxService):
             print("get_port_forwardings(self): self._conf.resp_restore")
             # die(u'\nMissing port forwardings')
             print("get_port_fwd/restore: calling load_from_archive(self)")
-            self._pfwds_arc = load_from_archive(self)
+            self._pfwds_arc = self.load_from_archive()
             # look for missing port forwardings
             print(u'\nMissing port forwardings')
             # print(f'{ len(self._pfwds) } port forwardings')
