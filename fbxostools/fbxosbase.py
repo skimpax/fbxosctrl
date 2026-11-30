@@ -748,9 +748,8 @@ def main():
     from fbxosobj import FbxCalls, FbxCall
     from fbxosobj import FbxContacts, FbxContact
     from fbxosobj import FbxGroups, FbxGroup
-    from fbxosobj import FbxDhcpStaticLeases, FbxDhcpStaticLease
     from fbxosobj import FbxDhcpStaticLeasesX, FbxDhcpDynamicLeasesX
-    from fbxosobj import FbxDhcpDynamicLeases
+    from fbxosobj import FbxDhcpDynamicLeases, FbxDhcpDynamicLease
     from fbxosobj import FbxPortForwardings, FbxPortForwarding
     from fbxosobj import table_defs
     from fbxosdb import FbxDbTable
