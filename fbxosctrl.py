@@ -604,7 +604,6 @@ class FbxServiceDhcp(FbxService):
     def get_dhcp_leases(self):
         """List the DHCP dynamic leases on going."""
         log(">>> get_dynamic_leases")
-        self._st_leases = FbxDhcpStaticLeases(self._ctrl)
 
         if self._conf.resp_archive:
             self._dyn_leases = FbxDhcpDynamicLeases(self._ctrl, empty=True)
@@ -615,6 +614,7 @@ class FbxServiceDhcp(FbxService):
                 self._ctrl, FbxDhcpDynamicLease, t_dyn_leases
             )
         else:
+            self._st_leases = FbxDhcpStaticLeases(self._ctrl)
             self._dyn_leases = FbxDhcpDynamicLeasesX(
                 self._ctrl, self._st_leases
             )
