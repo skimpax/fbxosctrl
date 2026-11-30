@@ -196,9 +196,15 @@ class FbxConfiguration:
 
         if self._reg_params is None:
             if not want_regapp:
-                print('No registration params found in directory: {}'.format(self._conf_path))
-                print("You should launch 'fbxosctrl --regapp'" + \
-                      " once to register to the Freebox Server first.")
+                print(
+                    'No registration params found in directory: {}'.format(
+                        self._conf_path
+                    )
+                )
+                print(
+                    "You should launch 'fbxosctrl --regapp' once to register "
+                    "to the Freebox Server first."
+                )
                 sys.exit(0)
             else:
                 # use wants to register: this is normal not having reg params yet
@@ -222,16 +228,11 @@ class FbxConfiguration:
     def api_address(self, api_url=None):
         """Build the full API URL based on the mDNS info"""
         api_version = self._addr_params['api_version']
-        # No use with API version 12 !!
-        # major_api_version=self._addr_params['api_version'][:1]
         if "." in api_version:
             major_api_version = api_version[:2]
         else:
             major_api_version = api_version[:1]
-        #   major_api_version=self._addr_params['api_version'][:1]
-        # FIXED !!??
-        # major_api_version=4
-        # print(f'api_version={ api_version } major_api_version={ major_api_version }')
+
         url = '{freebox_addr}{api_base_url}v{major_api_version}'.format(
             freebox_addr=self.freebox_address,
             api_base_url=self._addr_params['api_base_url'],
@@ -247,17 +248,25 @@ class FbxConfiguration:
         info = {}
         try:
             r = Zeroconf()
-            serv_info = r.get_service_info('_fbx-api._tcp.local.',
-                                           'Freebox Server._fbx-api._tcp.local.')
+            serv_info = r.get_service_info(
+                '_fbx-api._tcp.local.',
+                'Freebox Server._fbx-api._tcp.local.'
+            )
             info['api_domain'] = serv_info.properties[b'api_domain'].decode()
-            info['https_available'] = serv_info.properties[b'https_available'] == b'1'
+            info['https_available'] = (
+                serv_info.properties[b'https_available'] == b'1'
+            )
             info['https_port'] = int(serv_info.properties[b'https_port'])
-            info['api_base_url'] = serv_info.properties[b'api_base_url'].decode()
-            info['api_version'] = serv_info.properties[b'api_version'].decode()
+            info['api_base_url'] = (
+                serv_info.properties[b'api_base_url'].decode()
+            )
+            info['api_version'] = (
+                serv_info.properties[b'api_version'].decode()
+            )
             r.close()
         except Exception:
             print('Unable to retrieve configuration, assuming bridged mode')
-            d = requests.get("http://mafreebox.freebox.fr/api_version")
+            d = requests.get("http://freebox.fr")
             data = d.json()
             info['api_domain'] = data['api_domain']
             info['https_available'] = data['https_available']
