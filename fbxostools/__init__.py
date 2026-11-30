@@ -1,1 +1,2 @@
-from fbxostools.fbxosdb import FbxDbTable
+# from fbxostools.fbxosdb import FbxDbTable
+ 
