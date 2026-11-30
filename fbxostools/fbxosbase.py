@@ -88,6 +88,7 @@ class FbxConfiguration:
         self._addr_params = None
         self._reg_params = None
         self._resp_as_json = False
+        self._resp_as_csv = False
         self._resp_archive = False
         self._resp_save = False
         self._resp_restore = False
@@ -140,6 +141,14 @@ class FbxConfiguration:
     def resp_as_json(self, resp_as_json):
         self._resp_as_json = resp_as_json
 
+    @property
+    def resp_as_csv(self):
+        return self._resp_as_csv
+
+    @resp_as_csv.setter
+    def resp_as_csv(self, resp_as_csv):
+        self._resp_as_csv = resp_as_csv
+    
     @property
     def resp_archive(self):
         return self._resp_archive
@@ -210,7 +219,7 @@ class FbxConfiguration:
                 pass
         else:
             url = self.freebox_address
-            if not self.resp_as_json:
+            if not self.resp_as_json and not self.resp_as_csv:
                 # print only if not in JSON format
                 print('Freebox Server is accessible via: {}'.format(url))
             self._create_db_file()
