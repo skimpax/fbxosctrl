@@ -266,7 +266,7 @@ class FbxConfiguration:
             r.close()
         except Exception:
             print('Unable to retrieve configuration, assuming bridged mode')
-            d = requests.get("http://freebox.fr")
+            d = requests.get("http://mafreebox.freebox.fr/api_version")
             data = d.json()
             info['api_domain'] = data['api_domain']
             info['https_available'] = data['https_available']
