@@ -30,7 +30,7 @@ g_test_conf_path = "/home/alain/scripts/fbxosctrl/"
 
 def log(what):
     """Logger function"""
-    global g_log_enabled
+    # global g_log_enabled
     if g_log_enabled:
         print(what)
 
@@ -819,7 +819,7 @@ def main():
         for static_lease in static_leases:
             print(static_lease)
         # FbxDhcpStaticLease (extended)
-        dynamic_leases = s(ctrl)
+        dynamic_leases = FbxDhcpDynamicLeases(ctrl)
         static_leasesx = FbxDhcpStaticLeasesX(ctrl, dynamic_leases)
         print('\nStatic leases from freebox (extended):')
         for static_lease in static_leasesx:
@@ -865,32 +865,57 @@ def main():
             print('AssertionError: Update call failed')
         port_forwarding.comment = 'Test1'
 
-    def test_():
-        # 
-        dynamic_leases = s(ctrl)
+    def test_FbxDhcpDynamicLease():
+        # FbxDhcpDynamicLease
+
+        dynamic_leases = FbxDhcpDynamicLeases(ctrl)
         static_leases = FbxDhcpStaticLeases(ctrl)
-        print('\nDynamic leases from freebox:')
+        print(u'\nDynamic leases from freebox:')
         for dynamic_lease in dynamic_leases:
             print(dynamic_lease)
-        print('\nSave dynamic leases into database:')
+        print(u'\nSave dynamic leases into database:')
         dynamic_leases.save_to_db()
 
-        dynamic_leases = s(ctrl, empty=True)
-        t_dynamic_leases = FbxDbTable(
-            'dynamic_lease', 'mac', table_defs['dynamic_lease']['cols_def']
-        )
-        dynamic_leases.load_from_db(
-            ctrl, FbxDhcpDynamicLease, t_dynamic_leases
-        )
-        print('\nDynamic leases from database:')
+        dynamic_leases = FbxDhcpDynamicLeases(ctrl, empty=True)
+        t_dynamic_leases = FbxDbTable(u'dynamic_lease', u'mac', table_defs[u'dynamic_lease'][u'cols_def'])
+        dynamic_leases.load_from_db(ctrl, FbxDhcpDynamicLease, t_dynamic_leases)
+        print(u'\nDynamic leases from database:')
         for dynamic_lease in dynamic_leases:
+            pass
             print(dynamic_lease)
 
-        print('\nDynamic leases from freebox (extended):')
+        print(u'\nDynamic leases from freebox (extended):')
         dynamic_leasesx = FbxDhcpDynamicLeasesX(ctrl, static_leases)
         for dynamic_lease in dynamic_leasesx:
             print(dynamic_lease)
 
+    def test_FbxGroup():
+        # FbxGroup
+        print(u'\nGroups from freebox:')
+        groups = FbxGroups(ctrl)
+        for group in groups:
+            pass
+            print(group)
+        print(u'\nCreate group Test:')
+        groups.group_add('Test')
+        print(u'\nDelete group Test:')
+        for group in groups:
+            if group.name == u'Test':
+                if groups.group_delete(group.id, group.name):
+                    print(u'{} deleted'.format(group))
+                else:
+                    print(u'{} not deleted'.format(group))
+        print(u'\nSave groups into database:')
+        groups.save_to_db()
+
+        groups = FbxGroups(ctrl, empty=True)
+        t_groups = FbxDbTable(u'group', u'id', table_defs[u'group'][u'cols_def'])
+        groups.load_from_db(ctrl, FbxGroup, t_groups)
+        print(u'\nGroups from database:')
+        for group in groups:
+            pass
+            print(group)
+    
     def test_FbxGroup():
         # FbxGroup
         print('\nGroups from freebox:')
