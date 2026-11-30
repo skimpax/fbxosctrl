@@ -40,7 +40,7 @@ __status__ = "Production"
 
 def die(msg):
     sys.stderr.write(f'die: {msg}\n')
-    exit(1)
+    sys.exit(1)
 
 
 # Return code definitions
@@ -53,7 +53,7 @@ g_app_desc = {
     "app_id": "fr.freebox.fbxosctrl",
     "app_name": "Skimpax FbxOSCtrl",
     "app_version": "2.0.0",
-    "device_name": "FbxOS Client"
+    "device_name": "FbxOS Client",
 }
 
 
@@ -93,47 +93,50 @@ class FbxServiceAuth(FbxService):
         """ Get the current registration status thanks to the track_id """
         log(">>> get_registration_status")
         if self._conf.has_registration_params():
-            uri = '/login/authorize/{}'.format(self._conf.reg_params.get('track_id'))
+            track_id = self._conf.reg_params.get("track_id")
+            uri = f"/login/authorize/{track_id}"
             resp = self._http.get(uri, no_login=True)
-
             return resp.result.get('status')
-        else:
-            return "Not registered yet!"
+        return "Not registered yet!"
 
     def get_registration_status_diagnostic(self):
-        """ Get the current registration status and display diagnosic """
+        """Get the current registration status and display diagnostic."""
         log(">>> get_registration_status_diagnostic")
         status = self.get_registration_status()
-        track_id = self._conf.reg_params.get('track_id')
-        if status == 'granted':
+        track_id = self._conf.reg_params.get("track_id")
+
+        if status == "granted":
             print(
-                'This app is already granted on Freebox Server' +
-                ' (track_id={}).'.format(track_id) + ' You can now dialog with it.')
-        elif 'pending' == status:
+                f"This app is already granted on Freebox Server "
+                f"(track_id={track_id}). You can now dialog with it."
+            )
+        elif status == "pending":
             print(
-                'This app grant is still pending: user should grant it' +
-                ' on Freebox Server lcd/touchpad (track_id = {}).'
-                .format(track_id))
-        elif 'unknown' == status:
+                f"This app grant is still pending: user should grant it "
+                f"on Freebox Server lcd/touchpad (track_id = {track_id})."
+            )
+        elif status == "unknown":
             print(
-                'This track_id ({}) is unknown by Freebox Server: '.format(track_id) +
-                'you have to register again to Freebox Server to get a new app_id.')
-        elif 'denied' == status:
+                f"This track_id ({track_id}) is unknown by Freebox Server: "
+                f"you have to register again to Freebox Server to get a new app_id."
+            )
+        elif status == "denied":
             print(
-                'This app has been denied by user on Freebox Server (track_id = {}).'
-                .format(self._conf.reg_params.get('track_id')))
-        elif 'timeout' == status:
+                f"This app has been denied by user on Freebox Server "
+                f"(track_id = {track_id})."
+            )
+        elif status == "timeout":
             print(
-                'Timeout occured for this app_id: you have to register again' +
-                ' to Freebox Server to get a new app_id (current track_id = {}).'
-                .format(track_id))
+                f"Timeout occured for this app_id: you have to register again "
+                f"to Freebox Server to get a new app_id "
+                f"(current track_id = {track_id})."
+            )
         else:
-            print('Unexpected response: {}'.format(status))
+            print(f"Unexpected response: {status}")
         return status
 
     def register_app(self):
-        """ Register this app to FreeboxOS to that user grants this apps via Freebox Server
-LCD screen. This command shall be executed only once. """
+        """Register this app to FreeboxOS via Freebox Server LCD screen."""
         log(">>> register_app")
         register = True
         if self._conf.has_registration_params():
@@ -151,18 +154,18 @@ LCD screen. This command shall be executed only once. """
             # save registration params
             if resp.success:
                 params = {
-                    'app_token': resp.result.get('app_token'),
-                    'track_id': resp.result.get('track_id')}
+                    "app_token": resp.result.get("app_token"),
+                    "track_id": resp.result.get("track_id"),
                 self._conf.reg_params = params
                 print(
-                    'Now you have to accept this app on your Freebox server:' +
-                    ' take a look on its LCD screen.')
+                    "Now you have to accept this app on your Freebox server:" +
+                    " take a look on its LCD screen.")
                 input("Press Enter key once you have accepted on LCD screen: ")
                 # check new status (it seems to be mandatory to reach in 'granted' state)
                 status = self.get_registration_status_diagnostic()
-                print('{}'.format('OK' if status == 'granted' else 'NOK'))
+                print("OK" if status == "granted" else "NOK")
             else:
-                print('NOK')
+                print("NOK")
 
 
 class FbxServiceSystem(FbxService):
