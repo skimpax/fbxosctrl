@@ -42,6 +42,7 @@ def die(msg):
     sys.stderr.write(f'die: {msg}\n')
     exit(1)
 
+
 # Return code definitions
 RC_OK = 0
 RC_WIFI_OFF = 0
@@ -754,7 +755,7 @@ class FbxServicePortForwarding(FbxService):
 
     def load_yaml(self):
         self.delete_all_port_forwardings()
-        print(f"TODO: load_yaml")
+        print("TODO: load_yaml")
         # return
         yaml_path = self._ctrl.conf.yaml_path
         print(f"TODO: load_yaml( {yaml_path} )")
@@ -830,7 +831,7 @@ class FbxServicePortForwarding(FbxService):
             #    pass
             try:
                 self.delete_port(pfwd, pfwd.id)
-            except Exception as exc:
+            except Exception:
                 pass
             # delete(pfwd)
 
@@ -1085,7 +1086,7 @@ class FbxServicePortForwarding(FbxService):
         log(">>> get_enabled_port_forwarding")
         # num_enable_pfwds = len( self._pfwds )
         # print(f'Enabled { num_enable_pfwds } port forwardings')
-        print(f'Enabled port forwardings')
+        print('Enabled port forwardings')
         count = 0
         for pfwd in self._pfwds:
             if pfwd.enabled is False:
@@ -1098,7 +1099,7 @@ class FbxServicePortForwarding(FbxService):
         log(">>> get_disabled_port_forwarding")
         # num_disable_pfwds = len( self._pfwds )
         # print(f'Disabled { num_disable_pfwds } port forwardings')
-        print(f'Disabled port forwardings')
+        print('Disabled port forwardings')
         count = 0
         for pfwd in self._pfwds:
             if pfwd.enabled is True:
