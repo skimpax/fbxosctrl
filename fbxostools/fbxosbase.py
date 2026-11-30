@@ -226,11 +226,8 @@ class FbxConfiguration:
 
     def api_address(self, api_url=None):
         """Build the full API URL based on the mDNS info"""
-        api_version = self._addr_params['api_version']
-        if "." in api_version:
-            major_api_version = api_version[:2]
-        else:
-            major_api_version = api_version[:1]
+        api_version = str(self._addr_params['api_version'])
+        major_api_version = api_version.split('.')[0]
 
         url = '{freebox_addr}{api_base_url}v{major_api_version}'.format(
             freebox_addr=self.freebox_address,
@@ -386,8 +383,11 @@ class FbxHttp:
         self._is_logged_in = False
         self._challenge = None
         self._session_token = None
-        self._certificates_file = 'fbxosctrl_certificates.txt'
-        self._make_certificate_chain()
+        self._certificates_file = os.path.join(
+            self._conf.conf_path, 'fbxosctrl_certificates.txt'
+        )
+        if not os.path.exists(self._certificates_file):
+            self._make_certificate_chain()
 
     def __del__(self):
         """Logout on deletion"""
@@ -433,12 +433,10 @@ class FbxHttp:
             # ensure status_code is 200, else raise exception
             if requests.codes.ok != r.status_code:
                 if r.status_code == 403:
-                    self._logout()
+                    self._is_logged_in = False
+                    self._session_token = None
                     sleep(15)
-                    self.__init__(self._conf)
                     self._login()
-                    print('self._session_token', self._session_token)
-                    print('err 403, retry')
                     continue
                 raise FbxException(
                     'GET error - http_status: {} {}'.format(
@@ -516,17 +514,13 @@ class FbxHttp:
             try_cpt += 1
             r = self.post_do(uri, data=data, timeout=timeout, no_login=no_login)
             log('POST response[{}]: {}'.format(r.status_code, r.text))
-            print('POST response[{}]: {}'.format(r.status_code, r.text))
 
             if requests.codes.ok != r.status_code:
                 if r.status_code == 403:
-                    self._logout()
+                    self._is_logged_in = False
+                    self._session_token = None
                     sleep(15)
-                    self.__init__(self._conf)
                     self._login()
-                    print('self._challenge', self._challenge)
-                    print('self._session_token', self._session_token)
-                    print('err 403, retry')
                     continue
                 raise FbxException(
                     'POST error - http_status: {} {}'.format(
@@ -615,16 +609,10 @@ class FbxHttp:
             self._is_logged_in = True
 
     def _logout(self):
-        """logout from FreeboxOS"""
+        """Logout from FreeboxOS"""
         log(">>> _logout")
         if self._is_logged_in:
-            url = self._conf.api_address('/login/logout/')
-            # resp = self._http.post(url, headers=self.headers)
-            resp = self.post(url)
-
-            # reset headers as no more dialogs expected
-            # self._http_headers = None
-
+            resp = self.post('/login/logout/', no_login=True)
             if not resp.success:
                 raise FbxException('Logout failure: {}'.format(resp))
         self._session_token = None
