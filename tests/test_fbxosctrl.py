@@ -1,0 +1,147 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+
+import json
+import os
+from unittest.mock import patch
+
+import pytest
+
+from fbxosctrl import FreeboxOSCli, FreeboxOSCtrl
+from fbxostools.fbxosbase import FbxConfiguration, FbxHttp, FbxResponse
+from fbxostools.fbxosobj import (
+    FbxDhcpDynamicLeases,
+    FbxDhcpStaticLeases,
+    FbxPortForwardings,
+)
+
+
+def test_api_address_major_version():
+    """Verify major API version parsing for single and multi-digit versions."""
+    conf = FbxConfiguration({"app_id": "test"})
+    conf._addr_params = {
+        "protocol": "https",
+        "api_domain": "mafreebox.freebox.fr",
+        "port": 443,
+        "api_base_url": "/api/",
+        "api_version": "16.1",
+    }
+    assert (
+        conf.api_address("login")
+        == "https://freebox.fr"
+    )
+
+    conf._addr_params["api_version"] = "8.0"
+    assert (
+        conf.api_address("/dhcp/static_lease/")
+        == "https://freebox.fr"
+    )
+
+
+def test_logout_url_not_duplicated(tmp_path):
+    """Verify FbxHttp._logout() passes a relative URI to self.post()."""
+    conf = FbxConfiguration({"app_id": "test"})
+    conf.conf_path = str(tmp_path)
+    http = FbxHttp(conf)
+    http._is_logged_in = True
+    http._session_token = "fake_token"
+
+    fake_resp = FbxResponse(json.dumps({"success": True}))
+    with patch.object(http, "post", return_value=fake_resp) as mock_post:
+        http._logout()
+
+    mock_post.assert_called_once_with("/login/logout/", no_login=True)
+    assert http._is_logged_in is False
+    assert http._session_token is None
+
+
+def test_certificates_created_in_conf_path(tmp_path):
+    """Verify certificate chain file is created inside conf_path."""
+    conf = FbxConfiguration({"app_id": "test"})
+    conf.conf_path = str(tmp_path)
+    http = FbxHttp(conf)
+
+    cert_path = http.certificates_file
+    assert cert_path == os.path.join(
+        str(tmp_path), "fbxosctrl_certificates.txt"
+    )
+    assert os.path.exists(cert_path)
+
+
+def test_offline_empty_lists_make_no_http_calls():
+    """Verify empty=True prevents any HTTP request on object lists."""
+    ctrl = FreeboxOSCtrl()
+    with patch.object(
+        FbxHttp, "get", side_effect=AssertionError("Network call unexpected")
+    ):
+        dyn = FbxDhcpDynamicLeases(ctrl, empty=True)
+        st = FbxDhcpStaticLeases(ctrl, empty=True)
+        pfw = FbxPortForwardings(ctrl, empty=True)
+
+    assert len(dyn) == 0
+    assert len(st) == 0
+    assert len(pfw) == 0
+
+
+def test_to_csv_export():
+    """Verify FbxObjList.to_csv() produces valid semicolon CSV output."""
+    ctrl = FreeboxOSCtrl()
+    ctrl.conf._addr_params = {
+        "protocol": "https",
+        "api_domain": "mafreebox.freebox.fr",
+        "port": 443,
+        "api_base_url": "/api/",
+        "api_version": "16.1",
+    }
+
+    fake_leases = FbxResponse(
+        json.dumps(
+            {
+                "success": True,
+                "result": [
+                    {
+                        "mac": "AA:BB:CC:DD:EE:FF",
+                        "hostname": "nas-test",
+                        "ip": "192.168.0.32",
+                        "lease_remaining": 3600,
+                        "assign_time": 1700000000,
+                        "refresh_time": 1700003600,
+                        "is_static": True,
+                        "comment": "NAS",
+                    }
+                ],
+            }
+        )
+    )
+
+    with patch.object(FbxHttp, "get", return_value=fake_leases):
+        leases = FbxDhcpDynamicLeases(ctrl)
+
+    csv_output = leases.to_csv()
+    lines = csv_output.splitlines()
+    assert len(lines) == 2
+    assert lines.startswith("mac;hostname;ip;")
+    assert "AA:BB:CC:DD:EE:FF;nas-test;192.168.0.32;3600" in lines
+
+
+def test_cli_csv_flag_parsing(tmp_path):
+    """Verify --csv CLI flag sets resp_as_csv on configuration."""
+    ctrl = FreeboxOSCtrl()
+    cli = FreeboxOSCli(ctrl)
+    args = cli.parse_args(["-c", str(tmp_path), "--dhcpleases", "--csv"])
+
+    assert ctrl.conf.resp_as_csv is True
+    assert args["dhcpleases"] is True
+
+
+def test_fbx_response_validation():
+    """Verify FbxResponse raises FbxException on malformed or error JSON."""
+    with pytest.raises(Exception):
+        FbxResponse(json.dumps({"result": {}}))
+
+    err_payload = json.dumps(
+        {"success": False, "msg": "Auth required", "error_code": "auth_required"}
+    )
+    resp = FbxResponse(err_payload)
+    assert resp.success is False
+    assert resp.error_code == "auth_required"
