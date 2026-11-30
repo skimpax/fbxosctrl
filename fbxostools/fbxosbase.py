@@ -222,21 +222,21 @@ class FbxConfiguration:
     def api_address(self, api_url=None):
         """Build the full API URL based on the mDNS info"""
 
-        api_version=self._addr_params['api_version']
+        api_version = self._addr_params['api_version']
         # No use with API version 12 !!
-        #major_api_version=self._addr_params['api_version'][:1]
+        # major_api_version=self._addr_params['api_version'][:1]
         if "." in api_version:
-            major_api_version=api_version[:2]
+            major_api_version = api_version[:2]
         else:
-            major_api_version=api_version[:1]
-            #major_api_version=self._addr_params['api_version'][:1]
+            major_api_version = api_version[:1]
+        #   major_api_version=self._addr_params['api_version'][:1]
         # FIXED !!??
-        #major_api_version=4
-        #print(f'api_version={ api_version } major_api_version={ major_api_version }')
+        # major_api_version=4
+        # print(f'api_version={ api_version } major_api_version={ major_api_version }')
 
         url = '{freebox_addr}{api_base_url}v{major_api_version}'.format(
-            freebox_addr=self.freebox_address,
-            api_base_url=self._addr_params['api_base_url'],
+            freebox_addr = self.freebox_address,
+            api_base_url = self._addr_params['api_base_url'],
             major_api_version=major_api_version)
         if api_url:
             if api_url[0] != '/':
@@ -278,8 +278,8 @@ class FbxConfiguration:
         if os.path.exists(self._addr_file):
             with open(self._addr_file) as infile:
                 self._addr_params = json.load(infile)
-                print(f"[file] api_version={ self._addr_params['api_version'] } ")
-                #print(self._addr_params)
+                print(f"[file] api_version={self._addr_params['api_version']} ")
+                # print(self._addr_params)
                 # sys.exit(1)
 
         elif self._addr_params is None:
@@ -291,7 +291,7 @@ class FbxConfiguration:
             self._addr_params['port'] = mdns_info['https_port']
             self._addr_params['api_base_url'] = mdns_info['api_base_url']
             self._addr_params['api_version'] = mdns_info['api_version']
-            print(f"[mdns] api_version={ self._addr_params['api_version'] } ")
+            print(f"[mdns] api_version={self._addr_params['api_version']} ")
             with open(self._addr_file, 'w') as of:
                 json.dump(self._addr_params, of, indent=True, sort_keys=True)
 
@@ -303,7 +303,7 @@ class FbxConfiguration:
 
     def _create_db_file(self):
         # if os.path.exists(self._db_file):
-            # return
+        #     return
         # else:
         log('>>> create_db_file: {}'.format(self._db_file))
         try:
@@ -465,8 +465,8 @@ class FbxHttp():
             data=jdata,
             headers=self.headers,
             timeout=timeout if timeout is not None else self._http_timeout)
-        log('PUT response[{}]: {}'.format(r.status_code,r.text))
-        print('PUT response[{}]: {}'.format(r.status_code,r.text))
+        log('PUT response[{}]: {}'.format(r.status_code, r.text))
+        print('PUT response[{}]: {}'.format(r.status_code, r.text))
 
         # ensure status_code is 200, else raise exception
         if requests.codes.ok != r.status_code:
@@ -500,8 +500,8 @@ class FbxHttp():
         while try_cpt < 5:
             try_cpt += 1
             r = self.post_do(uri, data=data, timeout=timeout, no_login=no_login)
-            log('POST response[{}]: {}'.format(r.status_code,r.text))
-            print('POST response[{}]: {}'.format(r.status_code,r.text))
+            log('POST response[{}]: {}'.format(r.status_code, r.text))
+            print('POST response[{}]: {}'.format(r.status_code, r.text))
 
             if requests.codes.ok != r.status_code:
                 if r.status_code == 403:
@@ -580,7 +580,7 @@ class FbxHttp():
                 if not permissions.get('settings'):
                     print(
                             "_login: Warning: permission 'settings' has not been allowed yet" +
-                        ' in FreeboxOS server. This script may fail!')
+                            ' in FreeboxOS server. This script may fail!')
             else:
                 raise FbxException('Session failure: {}'.format(resp))
 
