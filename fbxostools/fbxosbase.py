@@ -197,7 +197,8 @@ class FbxConfiguration:
         if self._reg_params is None:
             if not want_regapp:
                 print('No registration params found in directory: {}'.format(self._conf_path))
-                print("You should launch 'fbxosctrl --regapp' once to register to the Freebox Server first.")
+                print("You should launch 'fbxosctrl --regapp'" + \
+                      " once to register to the Freebox Server first.")
                 sys.exit(0)
             else:
                 # use wants to register: this is normal not having reg params yet
@@ -246,7 +247,8 @@ class FbxConfiguration:
         info = {}
         try:
             r = Zeroconf()
-            serv_info = r.get_service_info('_fbx-api._tcp.local.', 'Freebox Server._fbx-api._tcp.local.')
+            serv_info = r.get_service_info('_fbx-api._tcp.local.',
+                                           'Freebox Server._fbx-api._tcp.local.')
             info['api_domain'] = serv_info.properties[b'api_domain'].decode()
             info['https_available'] = serv_info.properties[b'https_available'] == b'1'
             info['https_port'] = int(serv_info.properties[b'https_port'])
@@ -310,9 +312,7 @@ class FbxConfiguration:
         except ImportError:
             from fbxosdb import FbxDbTable
             from fbxosobj import table_defs
-
         # Add tables
-
         for tbl in table_defs.keys():
             t_tbl = FbxDbTable(tbl, u'id', table_defs[tbl][u'cols_def'])
             self._db.add_table(t_tbl)
@@ -776,7 +776,6 @@ def main():
 
     def test_FbxDhcpStaticLease():
         # FbxDhcpStaticLease
-
         static_leases = FbxDhcpStaticLeases(ctrl)
         print(u'\nStatic leases from freebox:')
         for static_lease in static_leases:
@@ -792,9 +791,7 @@ def main():
         for static_lease in static_leases:
             pass
             print(static_lease)
-
         # FbxDhcpStaticLease (extended)
-
         dynamic_leases = FbxDhcpDynamicLeases(ctrl)
         static_leasesx = FbxDhcpStaticLeasesX(ctrl, dynamic_leases)
         print(u'\nStatic leases from freebox (extended):')
@@ -804,14 +801,12 @@ def main():
 
     def test_FbxPortForwarding():
         # FbxPortForwarding
-
         port_forwardings = FbxPortForwardings(ctrl)
         print(u'\nPort forwardings from freebox:')
         for port_forwarding in port_forwardings:
             print(port_forwarding)
         print(u'\nSave port forwardings into database:')
         port_forwardings.save_to_db()
-
         port_forwardings = FbxPortForwardings(ctrl, empty=True)
         t_port_forwardings = FbxDbTable(u'fw_redir', u'id', table_defs[u'fw_redir'][u'cols_def'])
         port_forwardings.load_from_db(ctrl, FbxPortForwarding, t_port_forwardings)
@@ -819,9 +814,7 @@ def main():
         for port_forwarding in port_forwardings:
             pass
             print(port_forwarding)
-
         print(u'\nPortforwarding update test:')
-
         #
         # Todo : create a port forwarding for test
         # {u"id":33,
@@ -857,7 +850,6 @@ def main():
 
     def test_FbxDhcpDynamicLease():
         # FbxDhcpDynamicLease
-
         dynamic_leases = FbxDhcpDynamicLeases(ctrl)
         static_leases = FbxDhcpStaticLeases(ctrl)
         print(u'\nDynamic leases from freebox:')
@@ -881,7 +873,6 @@ def main():
 
     def test_FbxGroup():
         # FbxGroup
-
         print(u'\nGroups from freebox:')
         groups = FbxGroups(ctrl)
         for group in groups:
@@ -921,17 +912,14 @@ def main():
                     contact.add_to_group(134)
 
         print(u'groups:\n{}'.format(contacts.groups))
-
         print(u'\nSave contacts into database:')
         contacts.save_to_db()
-
         contacts = FbxContacts(ctrl, empty=True)
         t_contacts = FbxDbTable(u'contact', u'id', table_defs[u'contact'][u'cols_def'])
         contacts.load_from_db(ctrl, FbxContact, t_contacts)
         print(u'\nContacts from database:')
         for contact in contacts:
             print(contact)
-
     # test_FbxCall()
     # test_FbxDhcpStaticLease()
     # test_FbxDhcpDynamicLease()
