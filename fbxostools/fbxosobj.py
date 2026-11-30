@@ -382,15 +382,14 @@ class FbxObjList:
             from fbxostools.fbxosbase import FbxHttp
         log(self._log)
         log(">>>> load_from_db")
-        print(">>>> load_from_db")
         if ctrl is not None:
-            print("NOT NONE")
+            log("NOT NONE")
             self._ctrl = ctrl
             self._conf = ctrl._conf
             self._http = FbxHttp(self._conf)
             self._o_type = obj_type
             self._ol_type = type(self)
-        print("sql_select")
+        log("sql_select")
 
         sql_select = table.sql_select.format(f"`{table.table_name}`")
         rows = ctrl.conf._db.query_select(table, sql_select)
@@ -594,7 +593,8 @@ class FbxCalls(FbxObjList):
         self._uri = "/call/log/"
         self._log = ">>> get_phone_calls"
         # init object list
-        self.init_list()
+        if not empty:
+          self.init_list()
 
 
 class FbxDhcpStaticLease(FbxObj):
@@ -716,7 +716,8 @@ class FbxDhcpStaticLeases(FbxObjList):
         self._table_name = "static_lease"
         self._uri = "/dhcp/static_lease/"
         self._log = ">>> get_static_leases"
-        self.init_list()
+        if not empty:
+          self.init_list()
 
 
 class FbxGroup(FbxObj):
@@ -766,7 +767,8 @@ class FbxGroups(FbxObjList):
         self._table_name = "group"
         self._uri = "/group/"
         self._log = ">>> get_groups"
-        self.init_list()
+        if not empty:
+          self.init_list()
 
     def group_add(self, name):
         """Create new group."""
@@ -869,7 +871,8 @@ class FbxDhcpStaticLeasesX(FbxObjList):
         self._uri = "/dhcp/static_lease/"
         self._log = ">>> get_static_leases"
         # init object list
-        self.init_list()
+        if not empty:
+          self.init_list()
 
     def init_list(self):
         if (self._ctrl is None) or ():
@@ -1006,7 +1009,8 @@ class FbxPortForwardings(FbxObjList):
         self._uri = '/fw/redir/'
         self._log = ">>> get_fw_redirs"
         # init object list
-        FbxObjList.init_list(self)
+        if not empty:
+          FbxObjList.init_list(self)
 
         return
         print("DELETING ALL Portforwards ...")
@@ -1150,7 +1154,8 @@ class FbxDhcpDynamicLeases(FbxObjList):
         self._uri = '/dhcp/dynamic_lease/'
         self._log = ">>> get_dynamic_leases"
         # init object list
-        FbxObjList.init_list(self)
+        if not empty:
+          FbxObjList.init_list(self)
 
 
 class FbxDhcpDynamicLeaseX(FbxDhcpDynamicLease):
