@@ -383,11 +383,6 @@ class FbxHttp:
         self._is_logged_in = False
         self._challenge = None
         self._session_token = None
-        self._certificates_file = os.path.join(
-            self._conf.conf_path, 'fbxosctrl_certificates.txt'
-        )
-        if not os.path.exists(self._certificates_file):
-            self._make_certificate_chain()
 
     def __del__(self):
         """Logout on deletion"""
@@ -397,6 +392,16 @@ class FbxHttp:
             except Exception:
                 pass
 
+    @property
+    def certificates_file(self):
+        """Ensure certificate chain exists in conf_path and return its path"""
+        cert_path = os.path.join(
+            self._conf.conf_path, 'fbxosctrl_certificates.txt'
+        )
+        if not os.path.exists(cert_path):
+            self._make_certificate_chain(cert_path)
+        return cert_path
+    
     @property
     def headers(self):
         """Build headers"""
@@ -415,7 +420,7 @@ class FbxHttp:
 
         r = requests.get(
             url,
-            verify=self._certificates_file,
+            verify=self.certificates_file,
             headers=self.headers,
             timeout=timeout if timeout is not None else self._http_timeout)
         log('GET response: {}'.format(r.text))
@@ -469,7 +474,7 @@ class FbxHttp:
         print('PUT call ...')
         r = requests.put(
             url,
-            verify=self._certificates_file,
+            verify=self.certificates_file,
             data=jdata,
             headers=self.headers,
             timeout=timeout if timeout is not None else self._http_timeout)
@@ -497,7 +502,7 @@ class FbxHttp:
 
         r = requests.post(
             url,
-            verify=self._certificates_file,
+            verify=self.certificates_file,
             data=jdata,
             headers=self.headers,
             timeout=timeout if timeout is not None else self._http_timeout
@@ -553,7 +558,7 @@ class FbxHttp:
 
         r = requests.delete(
             url,
-            verify=self._certificates_file,
+            verify=self.certificates_file,
             data=jdata,
             headers=self.headers,
             timeout=timeout if timeout is not None else self._http_timeout)
@@ -586,11 +591,18 @@ class FbxHttp:
 
             # 2nd stage: open a session
             app_token = self._conf.reg_params.get('app_token')
-            log('challenge: {}, apptoken: {}'.format(self._challenge, app_token))
+            log('challenge: {}, apptoken: {}'.format(
+                self._challenge, app_token
+            ))
             # Hashing token with key
-            password = hmac.new(app_token.encode(), self._challenge.encode(), 'sha1').hexdigest()
+            password = hmac.new(
+                app_token.encode(), self._challenge.encode(), 'sha1'
+            ).hexdigest()
             uri = '/login/session/'
-            payload = {'app_id': self._conf.app_desc.get('app_id'), 'password': password}
+            payload = {
+                'app_id': self._conf.app_desc.get('app_id'),
+                'password': password
+            }
             # post it
             resp = self.post(uri, payload, no_login=True)
 
@@ -600,11 +612,12 @@ class FbxHttp:
                 log('Permissions: {}'.format(permissions))
                 if not permissions.get('settings'):
                     print(
-                            "_login: Warning: permission 'settings' has not been allowed yet" +
-                            ' in FreeboxOS server. This script may fail!')
+                        "_login: Warning: permission 'settings' has not "
+                        "been allowed yet in FreeboxOS server. "
+                        "This script may fail!"
+                    )
             else:
                 raise FbxException('Session failure: {}'.format(resp))
-
             # set headers for next dialogs
             self._is_logged_in = True
 
@@ -618,9 +631,11 @@ class FbxHttp:
         self._session_token = None
         self._is_logged_in = False
 
-    def _make_certificate_chain(self):
+    def _make_certificate_chain(self, cert_path):
         """Store the certificate chain required for HTTPS"""
-        with open(self._certificates_file, 'w') as of:
+        with open(cert_path, 'w') as of:
+            # Les certificats racines Freebox SA ECC et Freebox Root CA
+            # sont disponibles à l'adresse : https://freebox.fr
             of.write(
                 # see https://dev.freebox.fr/sdk/os/# for content below
                 """-----BEGIN CERTIFICATE-----
