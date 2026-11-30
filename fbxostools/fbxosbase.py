@@ -522,8 +522,10 @@ class FbxHttp():
 
         return FbxResponse.build(r.text)
 
-    def delete(self, uri, data={}, timeout=None, no_login=False):
-        """POST request"""
+    def delete(self, uri, data=None, timeout=None, no_login=False):
+        """DELETE request"""
+        if data is None:
+            data = {}
         log(">>> delete")
         if not no_login:
             self._login()
@@ -841,7 +843,7 @@ def main():
                 break
         print(port_forwarding)
         comment = port_forwarding.comment
-        comment_new = comment+u'.'
+        comment_new = comment + u'.'
         p_id = port_forwarding.id
         port_forwarding.comment = comment_new
         print(port_forwarding, u'\n', port_forwarding.comment)
@@ -907,7 +909,6 @@ def main():
 
     def test_FbxContact():
         FbxContact
-
         print(u'\nContacts from freebox:')
         contacts = FbxContacts(ctrl)
         for contact in contacts:
@@ -945,5 +946,4 @@ def main():
 
 
 if __name__ == '__main__':
-
     sys.exit(main())
