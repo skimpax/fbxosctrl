@@ -33,7 +33,7 @@ g_log_enabled = False
 
 def log(what, end="\n", flush=False):
     """Logger function"""
-    global g_log_enabled
+    # global g_log_enabled
     if g_log_enabled:
         print(what, end=end, flush=flush)
 
@@ -762,7 +762,7 @@ class FbxGroups(FbxObjList):
         else:
             self._list.append(FbxGroup(self._ctrl, resp.result))
 
-    def group_delete(self, id, name):
+    def group_delete(self, group_id, name):
         """Delete group."""
         for group in self._list:
             if group.id == group_id and group.name == name:
@@ -996,14 +996,14 @@ class FbxPortForwardings(FbxObjList):
         for pfwd in self._list:
             print(f"PFWD={pfwd}")
             print("-----")
-            #print(dir(pfwd))
-            #print("-----")
+            # print(dir(pfwd))
+            # print("-----")
 
             # Delete a port forwarding: # DELETE /api/v4/fw/redir/{redir_id}
             uri = (self._uri+u'{}').format(pfwd.id)
             print(f"uri=<{uri}>")
             print(f"DELETE[{pfwd.id}, {pfwd.id_name}]")
-            #resp = self._http.delete(uri, data=payload)
+            # resp = self._http.delete(uri, data=payload)
             resp = self._http.delete(uri)
 
 class FbxDhcpDynamicLease(FbxObj):
@@ -1982,5 +1982,3 @@ def main():
 if __name__ == '__main__':
 
     sys.exit(main())
-
-
