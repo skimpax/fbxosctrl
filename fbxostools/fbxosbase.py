@@ -20,9 +20,8 @@ __maintainer__ = "skimpax"
 __email__ = "skimpax@gmail.com"
 __status__ = "Production"
 
-
 g_log_enabled = False
-g_test_conf_path = u'/home/alain/scripts/fbxosctrl/'
+g_test_conf_path = "/home/alain/scripts/fbxosctrl/"
 
 ########################################################################
 # Nothing expected to be modified below this line... unless bugs fix ;-)
@@ -422,7 +421,7 @@ class FbxHttp:
         log('GET response: {}'.format(r.text))
         return r
 
-    def get(self, uri, timeout=None, no_login=False):
+def get(self, uri, timeout=None, no_login=False):
         """GET request"""
         log(">>> get")
         try_cpt = 0
@@ -438,18 +437,22 @@ class FbxHttp:
                     sleep(15)
                     self.__init__(self._conf)
                     self._login()
-                    print(u'self._session_token', self._session_token)
+                    print('self._session_token', self._session_token)
                     print('err 403, retry')
                     continue
-                raise FbxException('POST error - http_status: {} {}'.format(r.status_code, r.text))
+                raise FbxException(
+                    'GET error - http_status: {} {}'.format(
+                        r.status_code, r.text
+                    )
+                )
             else:
                 break
 
         # ensure status_code is 200, else raise exception
         if requests.codes.ok != r.status_code:
-            raise FbxException('GET error - http_status: {} {}'.format(r.status_code, r.text))
-
-        return FbxResponse.build(r.text)
+            raise FbxException(
+                'GET error - http_status: {} {}'.format(r.status_code, r.text)
+            )
 
     def put(self, uri, data, timeout=None, no_login=False):
         """PUT request"""
@@ -475,7 +478,9 @@ class FbxHttp:
 
         # ensure status_code is 200, else raise exception
         if requests.codes.ok != r.status_code:
-            raise FbxException('PUT error - http_status: {} {}'.format(r.status_code, r.text))
+            raise FbxException(
+                'PUT error - http_status: {} {}'.format(r.status_code, r.text)
+            )
 
         return FbxResponse.build(r.text)
 
@@ -517,17 +522,23 @@ class FbxHttp:
                     sleep(15)
                     self.__init__(self._conf)
                     self._login()
-                    print(u'self._challenge', self._challenge)
-                    print(u'self._session_token', self._session_token)
+                    print('self._challenge', self._challenge)
+                    print('self._session_token', self._session_token)
                     print('err 403, retry')
                     continue
-                raise FbxException('POST error - http_status: {} {}'.format(r.status_code, r.text))
+                raise FbxException(
+                    'POST error - http_status: {} {}'.format(
+                        r.status_code, r.text
+                    )
+                )
             else:
                 break
 
         # ensure status_code is 200, else raise exception
         if requests.codes.ok != r.status_code:
-            raise FbxException('POST error - http_status: {} {}'.format(r.status_code, r.text))
+            raise FbxException(
+                'POST error - http_status: {} {}'.format(r.status_code, r.text)
+            )
 
         return FbxResponse.build(r.text)
 
@@ -554,7 +565,11 @@ class FbxHttp:
 
         # ensure status_code is 200, else raise exception
         if requests.codes.ok != r.status_code:
-            raise FbxException('POST error - http_status: {} {}'.format(r.status_code, r.text))
+            raise FbxException(
+                'DELETE error - http_status: {} {}'.format(
+                    r.status_code, r.text
+                )
+            )
 
         return FbxResponse.build(r.text)
 
