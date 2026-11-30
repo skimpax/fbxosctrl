@@ -589,7 +589,7 @@ class FbxDhcpStaticLease(FbxObj):
         self._table_name = "static_lease"
         self._uri = table_defs[self.table_name]["uri"]
         self._cols_def = table_defs[self.table_name]["cols_def"]
-        self._table = FbxDbTable(self._table_name, "id", self._cols_def
+        self._table = FbxDbTable(self._table_name, "id", self._cols_def)
         self._init_from_data()
         if self._ctrl is not None:
             self._freebox_address = self._ctrl._conf.freebox_address
@@ -606,6 +606,7 @@ class FbxDhcpStaticLease(FbxObj):
                 self._ip = self._data.get("ip")
                 host = self._data.get("host")
                 if host and host.get("reachable"):
+                    self._reachable = True
                     self._last_activity = host.get("last_activity")
                     self._last_time_reachable = host.get(
                         "last_time_reachable"
@@ -688,6 +689,7 @@ class FbxDhcpStaticLease(FbxObj):
 
 
 class FbxDhcpStaticLeases(FbxObjList):
+    """DHCP static leases list."""
 
     def __init__(self, ctrl, empty=False):
         """Phone call list"""
@@ -747,7 +749,6 @@ class FbxGroups(FbxObjList):
         self._table_name = "group"
         self._uri = "/group/"
         self._log = ">>> get_groups"
-        # init object list
         self.init_list()
 
     def group_add(self, name):
@@ -756,21 +757,21 @@ class FbxGroups(FbxObjList):
         resp = self._http.post(self._uri, data=payload)
 
         if not resp.success:
-            print(u'Create group {} failed'.format(name))
+            print(f"Create group {name} failed")
             print(resp.whole_content)
         else:
             self._list.append(FbxGroup(self._ctrl, resp.result))
 
     def group_delete(self, id, name):
-        """ Delete group"""
+        """Delete group."""
         for group in self._list:
-            if (group.id == id) and (group.name == name):
-                uri = (self._uri+u'{}').format(id)
-                payload = {u'id': id, u'name': name, u'nb_contact': 0}
+            if group.id == group_id and group.name == name:
+                uri = f"{self._uri}{group_id}"
+                payload = {"id": group_id, "name": name, "nb_contact": 0}
                 resp = self._http.delete(uri, data=payload)
 
                 if not resp.success:
-                    print(u'Delete group {} failed'.format(name))
+                    print(f"Delete group {name} failed")
                     print(resp.whole_content)
                 else:
                     self._list.remove(group)
@@ -779,20 +780,21 @@ class FbxGroups(FbxObjList):
 
 
 class FbxDhcpStaticLeaseX(FbxDhcpStaticLease):
+    """Extended DHCP static lease enriched with dynamic lease info."""
 
     def __init__(self, ctrl, data, dyn_leases):
         self._dyn_leases = dyn_leases
-        self._comment = u''
+        self._comment = ""
         self._lease_remaining = 0
         self._assign_time = None
         self._refresh_time = None
-        FbxDhcpDynamicLease.__init__(self, ctrl, data)
+        super().__init__(ctrl, data)
         """ List the DHCP leases on going"""
         self.init()
 
     def init(self):
-        FbxDhcpStaticLease.init(self)
-        if (self._data is not None):
+        super().init()
+        if self._data is not None:
             dyn_lease = self._dyn_leases.get_by_id(self._mac)
             if dyn_lease is not None:
                 self._lease_remaining = dyn_lease._lease_remaining
@@ -810,9 +812,10 @@ class FbxDhcpStaticLeaseX(FbxDhcpStaticLease):
     @property
     def str_assign_time(self):
         if self._assign_time is None:
-            return ''
-        return datetime.fromtimestamp(
-                self._assign_time).strftime('%d-%m-%Y %H:%M:%S')
+            return ""
+        return datetime.fromtimestamp(self._assign_time).strftime(
+            "%d-%m-%Y %H:%M:%S"
+        )
 
     @property
     def refresh_time(self):
@@ -821,9 +824,10 @@ class FbxDhcpStaticLeaseX(FbxDhcpStaticLease):
     @property
     def str_refresh_time(self):
         if self._refresh_time is None:
-            return ''
-        return datetime.fromtimestamp(
-                self._refresh_time).strftime('%d-%m-%Y %H:%M:%S')
+            return ""
+        return datetime.fromtimestamp(self._refresh_time).strftime(
+            "%d-%m-%Y %H:%M:%S"
+        )
 
     def __str__(self):
         data = FbxDhcpStaticLease.__str__(self)
@@ -885,7 +889,7 @@ class FbxPortForwarding(FbxObj):
         if self._ctrl is not None:
             self._freebox_address = self._ctrl._conf.freebox_address
         else:
-            self._freebox_address = u''
+            self._freebox_address = ""
 
     def _init_from_data(self):
         if self._data is not None:
@@ -1012,19 +1016,19 @@ class FbxDhcpDynamicLease(FbxObj):
         self._uri = table_defs[self.table_name][u'uri']
         self._cols_def = table_defs[self.table_name][u'cols_def']
         self._table = FbxDbTable(self._table_name, u'id', self._cols_def)
-        self._comment = u''
+        self._comment = ""
         self._reachable = False
         self._init_from_data()
         if self._ctrl is not None:
             self._freebox_address = self._ctrl._conf.freebox_address
         else:
-            self._freebox_address = u''
+            self._freebox_address = ""
 
     def _init_from_data(self):
         if self._data is not None:
             try:
-                self._mac = self._data.get('mac', '')
-                self._hostname = self._data.get('hostname', '')
+                self._mac = self._data.get('mac', "")
+                self._hostname = self._data.get('hostname', "")
                 if 'host' in self._data and self._data.get('host').get('reachable'):
                     self._reachable = True
                     self._last_activity = self._data.get('host').get('last_activity')
@@ -1033,12 +1037,12 @@ class FbxDhcpDynamicLease(FbxObj):
                     self._reachable = False
                     self._last_activity = None
                     self._last_time_reachable = None
-                self._ip = self._data.get('ip', '')
+                self._ip = self._data.get('ip', "")
                 self._lease_remaining = self._data.get('lease_remaining', 0)
                 self._assign_time = self._data.get('assign_time', None)
                 self._refresh_time = self._data.get('refresh_time', None)
                 self._is_static = self._data.get('is_static', False)
-                self._comment = self._data.get('comment', '')
+                self._comment = self._data.get('comment', "")
             except AttributeError:
                 self._mac = self._data.mac
                 self._hostname = self._data.hostname
@@ -1073,7 +1077,7 @@ class FbxDhcpDynamicLease(FbxObj):
     @property
     def str_assign_time(self):
         if self._assign_time is None:
-            return ''
+            return ""
         return datetime.fromtimestamp(
                 self._assign_time).strftime('%d-%m-%Y %H:%M:%S')
 
@@ -1084,7 +1088,7 @@ class FbxDhcpDynamicLease(FbxObj):
     @property
     def str_refresh_time(self):
         if self._refresh_time is None:
-            return ''
+            return ""
         return datetime.fromtimestamp(
                 self._refresh_time).strftime('%d-%m-%Y %H:%M:%S')
 
@@ -1135,7 +1139,7 @@ class FbxDhcpDynamicLeaseX(FbxDhcpDynamicLease):
 
     def __init__(self, ctrl, data, st_leases):
         self._st_leases = st_leases
-        self._comment = u''
+        self._comment = ""
         FbxDhcpDynamicLease.__init__(self, ctrl, data)
         """ List the DHCP leases on going"""
         self.init()
@@ -1201,7 +1205,7 @@ class FbxContact(FbxObj):
         if self._ctrl is not None:
             self._freebox_address = self._ctrl._conf.freebox_address
         else:
-            self._freebox_address = u''
+            self._freebox_address = ""
 
     def _init_from_data(self):
         if self._data is not None:
@@ -1210,7 +1214,7 @@ class FbxContact(FbxObj):
                 self._display_name = self._data.get('display_name')
                 self._first_name = self._data.get('first_name')
                 self._last_name = self._data.get('last_name')
-                if (self._data.get('birthday') == u'0000-00-00') or (self._data.get('birthday') == u''):
+                if (self._data.get('birthday') == u'0000-00-00') or (self._data.get('birthday') == ""):
                     self._birthday = 0.0
                 else:
                     birthday = self._data.get('birthday')
@@ -1347,12 +1351,12 @@ class FbxContact(FbxObj):
     @property
     def str_birthday(self):
         if self._birthday is None:
-            return u''
+            return ""
         try:
             result = datetime.fromtimestamp(
                     self._birthday).strftime('%d-%m-%Y %H:%M:%S')
         except TypeError:
-            return ''
+            return ""
         return result
 
     @property
@@ -1402,8 +1406,8 @@ class FbxContact(FbxObj):
         return self._groups
 
     def __str__(self):
-        if self.str_birthday == u'':
-            birthday = u''
+        if self.str_birthday == "":
+            birthday = ""
         else:
             birthday = u', bday {}'.format(self.str_birthday)
         result = '{}: dn {}, fn {}, ln {}{}\n'.format(self.id,
@@ -1528,7 +1532,7 @@ class FbxNumber(FbxObj):
         if self._ctrl is not None:
             self._freebox_address = self._ctrl._conf.freebox_address
         else:
-            self._freebox_address = u''
+            self._freebox_address = ""
 
     def _init_from_data(self):
         if self._data is not None:
@@ -1575,11 +1579,11 @@ class FbxNumber(FbxObj):
         if self.is_default:
             is_default = u'is_default'
         else:
-            is_default = u''
+            is_default = ""
         if self.is_own:
             is_own = u'is_own'
         else:
-            is_own = u''
+            is_own = ""
         result = '{}: n° {} type {} {} {}'.format(
                                                self._id,
                                                self.number,
@@ -1631,7 +1635,7 @@ class FbxUrl(FbxObj):
         if self._ctrl is not None:
             self._freebox_address = self._ctrl._conf.freebox_address
         else:
-            self._freebox_address = u''
+            self._freebox_address = ""
 
     def _init_from_data(self):
         if self._data is not None:
@@ -1712,7 +1716,7 @@ class FbxEmail(FbxObj):
         if self._ctrl is not None:
             self._freebox_address = self._ctrl._conf.freebox_address
         else:
-            self._freebox_address = u''
+            self._freebox_address = ""
 
     def _init_from_data(self):
         if self._data is not None:
@@ -1793,7 +1797,7 @@ class FbxAddress(FbxObj):
         if self._ctrl is not None:
             self._freebox_address = self._ctrl._conf.freebox_address
         else:
-            self._freebox_address = u''
+            self._freebox_address = ""
 
     def _init_from_data(self):
         if self._data is not None:
@@ -1909,7 +1913,7 @@ class FbxContactGroup(FbxObj):
         if self._ctrl is not None:
             self._freebox_address = self._ctrl._conf.freebox_address
         else:
-            self._freebox_address = u''
+            self._freebox_address = ""
 
     def _init_from_data(self):
         if self._data is not None:
