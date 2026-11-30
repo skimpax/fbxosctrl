@@ -888,7 +888,7 @@ def main():
         dynamic_leasesx = FbxDhcpDynamicLeasesX(ctrl, static_leases)
         for dynamic_lease in dynamic_leasesx:
             print(dynamic_lease)
-    
+
     def test_FbxGroup():
         # FbxGroup
         print('\nGroups from freebox:')
