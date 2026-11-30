@@ -1024,11 +1024,13 @@ class FbxServiceContact(FbxService):
         pass
 
     def get_contacts(self):
-        """List the port forwarding on going"""
+        """List the contacts."""
 
         def load_from_archive(svc):
             contacts = FbxContacts(svc._ctrl, empty=True)
-            t_contacts = FbxDbTable(u'contact', u'id', table_defs[u'contact'][u'cols_def'])
+            t_contacts = FbxDbTable(
+                'contact', 'id', table_defs['contact']['cols_def']
+            )
             contacts.load_from_db(svc._ctrl, FbxContact, t_contacts)
             return contacts
 
@@ -1039,94 +1041,94 @@ class FbxServiceContact(FbxService):
 
         if len(self._contacts) == 0:
             if not self._conf.resp_restore:
-                print('No port contacts')
+                if not self._conf.resp_as_json and not self._conf.resp_as_csv:
+                    print('No contacts')
                 return 0
 
         if self._conf.resp_restore:
             self._contacts = FbxContacts(self._ctrl)
-            # clean before populate
             for contact in self._contacts:
                 data = {}
-                url = u'/contact/{}'.format(contact.id)
+                url = '/contact/{}'.format(contact.id)
                 resp = self._http.delete(url, data=data)
             self._contacts = load_from_archive(self)
-            i = 0
             for contact in self._contacts:
-                i += 1
-                # populate
-                data = {u"display_name": contact.display_name,
-                        u"first_name": contact.first_name,
-                        u"last_name": contact.last_name,
-                        u"birthday": contact.birthday,
-                        u"notes": contact.notes,
-                        u"company": contact.company,
-                        u"photo_url": contact.photo_url,
-                        }
-                # print(u'Restore', data)
-                url = u'/contact/'
+                data = {
+                    "display_name": contact.display_name,
+                    "first_name": contact.first_name,
+                    "last_name": contact.last_name,
+                    "birthday": contact.birthday,
+                    "notes": contact.notes,
+                    "company": contact.company,
+                    "photo_url": contact.photo_url,
+                }
+                url = '/contact/'
                 resp = self._http.post(url, data=data)
-                client_id = resp.result['id']
-
-                # print(resp.result)
-                # print(client_id)
                 if not resp.success:
                     raise FbxException('Request failure: {}'.format(resp))
+                client_id = resp.result['id']
+
                 if contact.numbers is not None:
                     for number in contact.numbers:
-                        # print(u'number: {}'.format(number))
-                        data = {u"contact_id": client_id,
-                                u"number": number.number,
-                                u"type": number.nbr_type,
-                                u"is_default": number.is_default,
-                                u"is_own": number.is_own,
-                                }
-                        url = u'/number/'
+                        data = {
+                            "contact_id": client_id,
+                            "number": number.number,
+                            "type": number.nbr_type,
+                            "is_default": number.is_default,
+                            "is_own": number.is_own,
+                        }
+                        url = '/number/'
                         resp = self._http.post(url, data=data)
-                        print(resp.result)
+                        log(resp.result)
+
                 if contact.addresses is not None:
                     for address in contact.addresses:
-                        # print(u'address: {}'.format(address))
-                        data = {u"contact_id": client_id,
-                                u"street": address.street,
-                                u"type": address.address_type,
-                                u"city": address.city,
-                                u"zipcode": address.zipcode,
-                                u"number": address.number,
-                                u"country": address.country,
-                                u"street2": address.street2,
-                                }
-                        url = u'/address/'
+                        data = {
+                            "contact_id": client_id,
+                            "street": address.street,
+                            "type": address.address_type,
+                            "city": address.city,
+                            "zipcode": address.zipcode,
+                            "number": address.number,
+                            "country": address.country,
+                            "street2": address.street2,
+                        }
+                        url = '/address/'
                         resp = self._http.post(url, data=data)
-                        print(resp.result)
+                        log(resp.result)
+
                 if contact.emails is not None:
                     for email in contact.emails:
-                        # print(u'email: {}'.format(email))
-                        data = {u"contact_id": client_id,
-                                u"email": email.email,
-                                u"type": email.email_type,
-                                }
-                        url = u'/email/'
+                        data = {
+                            "contact_id": client_id,
+                            "email": email.email,
+                            "type": email.email_type,
+                        }
+                        url = '/email/'
                         resp = self._http.post(url, data=data)
-                        print(resp.result)
+                        log(resp.result)
+
                 if contact.urls is not None:
-                    for url in contact.urls:
-                        # print(u'url: {}'.format(url))
-                        data = {u"contact_id": client_id,
-                                u"url": url.url,
-                                u"type": url.url_type,
-                                }
-                        url = u'/url/'
+                    for url_obj in contact.urls:
+                        data = {
+                            "contact_id": client_id,
+                            "url": url_obj.url,
+                            "type": url_obj.url_type,
+                        }
+                        url = '/url/'
                         resp = self._http.post(url, data=data)
-                        print(resp.result)
-                # if i > 5: exit(0)
+                        log(resp.result)
             return 0
 
-        if self._conf.resp_as_json is False:
+        if not self._conf.resp_as_json and not self._conf.resp_as_csv:
             print('{} contacts'.format(len(self._contacts)))
 
         if self._conf.resp_save:
-            # todo : save to archive
             self._contacts.save_to_db()
+
+        if self._conf.resp_as_csv and self._conf.resp_archive is False:
+            print(self._contacts.to_csv())
+            return 0
 
         if self._conf.resp_as_json and self._conf.resp_archive is False:
             return self._contacts.json
@@ -1134,12 +1136,12 @@ class FbxServiceContact(FbxService):
         tcount = 0
 
         log(">>> get_contacts")
-        print(u'Contacts')
+        print('Contacts')
         count = 0
         for contact in self._contacts:
             count += 1
             tcount += 1
-            print(u'{}# {}'.format(count, contact))
+            print('{}# {}'.format(count, contact))
 
         return tcount > 0
 
@@ -1151,52 +1153,55 @@ class FbxServiceCall(FbxService):
         pass
 
     def get_new_calls_list(self):
-        """List new calls"""
+        """List new calls."""
         log(">>> get_new_calls_list")
         return self._get_calls_list(True)
 
     def get_all_calls_list(self):
-        """List all the calls"""
+        """List all the calls."""
         log(">>> get_all_calls_list")
         return self._get_calls_list(False)
 
     def _get_calls_list(self, new_only):
-        """List all the calls"""
-
+        """List all the calls."""
         if self._conf.resp_archive:
             self._calls = FbxCalls(self._ctrl, empty=True)
-            t_calls = FbxDbTable(u'call_log', u'id', table_defs[u'call_log'][u'cols_def'])
+            t_calls = FbxDbTable(
+                'call_log', 'id', table_defs['call_log']['cols_def']
+            )
             self._calls.load_from_db(self._ctrl, FbxCall, t_calls)
         else:
             self._calls = FbxCalls(self._ctrl)
 
         if len(self._calls) == 0:
-            print('No calls')
+            if not self._conf.resp_as_json and not self._conf.resp_as_csv:
+                print('No calls')
             return 0
 
-        if self._conf.resp_as_json is False:
+        if not self._conf.resp_as_json and not self._conf.resp_as_csv:
             print('{} calls'.format(len(self._calls)))
 
         if self._conf.resp_save:
-            # todo : save to archive
             self._calls.save_to_db()
+
+        if self._conf.resp_as_csv and self._conf.resp_archive is False:
+            print(self._calls.to_csv())
+            return 0
 
         if self._conf.resp_as_json and self._conf.resp_archive is False:
             return self._calls.json
 
         count = 0
-        # for new call only, we display new calls only
         for call in self._calls:
             if new_only and call.new is False:
                 continue
             count += 1
-            # call to be displayed
-            print(u'{}# {}'.format(count, call))
+            print('{}# {}'.format(count, call))
 
         return count > 0
 
     def mark_calls_as_read(self):
-        """Mark all the calls as read"""
+        """Mark all the calls as read."""
         log(">>> mark_calls_as_read")
 
         uri = '/call/log/mark_all_as_read/'
@@ -1206,7 +1211,6 @@ class FbxServiceCall(FbxService):
         if not resp.success:
             raise FbxException('Request failure: {}'.format(resp))
 
-        # json response format
         if self._conf.resp_as_json:
             return resp.whole_content
 
@@ -1638,17 +1642,15 @@ class FreeboxOSCli:
 
         return argsdict
 
-    def dispatch(self, args):
-        """Call controller action"""
-        print(f'dispatch(self, {args}')
-        for cmd in args:
-            # retrieve callback associated to cmd and execute it, if not found
-            # display help
-            # Only invoke handler if args[cmd] != None: (avoid load_yaml None):
-            if args[cmd]:
-                print(f"Calling handler for cmd='{cmd}'")
-                print(f"handler={self._cmd_handlers.get(cmd)}")
-                return self._cmd_handlers.get(cmd, self._parser.print_help)()
+
+ def dispatch(self, args):
+     """Call controller action"""
+     log(f'dispatch(self, {args})')
+     for cmd in args:
+         if args[cmd]:
+             log(f"Calling handler for cmd='{cmd}'")
+             log(f"handler={self._cmd_handlers.get(cmd)}")
+             return self._cmd_handlers.get(cmd, self._parser.print_help)()
 
 
 def main():
