@@ -1,0 +1,3 @@
+requests>=2.31.0
+zeroconf>=0.131.0
+PyYAML>=6.0.1
