@@ -44,131 +44,164 @@ def enable_log(is_enabled):
 
 
 table_defs = {
-    u'call_log': {
-        u'uri': u'/call/log/',
-        u'cols_def': {
-            'id': {u'c_order': 0, u'c_type': u'int(11)', u'is_id': True},
-            'type': {u'c_order': 10, u'c_type': u'varchar(11)', u'c_name': u'status'},
-            'datetime': {u'c_order': 20, u'c_type': u'datetime', u'c_name': u'timestamp'},
-            'number': {u'c_order': 30, u'c_type': u'varchar(40)'},
-            'name': {u'c_order': 40, u'c_type': u'varchar(80)'},
-            'duration': {u'c_order': 50, u'c_type': u'int(11)'},
-            'new': {u'c_order': 60, u'c_type': u'tinyint(1)'},
-            'contact_id': {u'c_order': 70, u'c_type': u'int(11)'},
-            'src': {u'c_order': 80, u'c_type': u'varchar(40)'},
-            }
+    "call_log": {
+        "uri": "/call/log/",
+        "cols_def": {
+            "id": {"c_order": 0, "c_type": "int(11)", "is_id": True},
+            "type": {
+                "c_order": 10,
+                "c_type": "varchar(11)",
+                "c_name": "status",
+            },
+            "datetime": {
+                "c_order": 20,
+                "c_type": "datetime",
+                "c_name": "timestamp",
+            },
+            "number": {"c_order": 30, "c_type": "varchar(40)"},
+            "name": {"c_order": 40, "c_type": "varchar(80)"},
+            "duration": {"c_order": 50, "c_type": "int(11)"},
+            "new": {"c_order": 60, "c_type": "tinyint(1)"},
+            "contact_id": {"c_order": 70, "c_type": "int(11)"},
+            "src": {"c_order": 80, "c_type": "varchar(40)"},
+        },
     },
-    u'static_lease': {
-        u'uri': u'/dhcp/static_lease/',
-        u'cols_def': {
-            'id': {u'c_order': 10, u'c_type': u'varchar(17)', u'is_id': True},
-            'mac': {u'c_order': 20, u'c_type': u'varchar(17)'},
-            'comment': {u'c_order': 30, u'c_type': u'varchar(40)'},
-            'hostname': {u'c_order': 40, u'c_type': u'varchar(40)'},
-            'ip': {u'c_order': 50, u'c_type': u'varchar(27)'},
-            'reachable': {u'c_order': 60, u'c_type': u'tinyint(1)'},
-            'last_activity': {u'c_order': 70, u'c_type': u'datetime'},
-            'last_time_reachable': {u'c_order': 80, u'c_type': u'datetime'},
-            'src': {u'c_order': 90, u'c_type': u'varchar(40)'},
-            }
+    "static_lease": {
+        "uri": "/dhcp/static_lease/",
+        "cols_def": {
+            "id": {"c_order": 10, "c_type": "varchar(17)", "is_id": True},
+            "mac": {"c_order": 20, "c_type": "varchar(17)"},
+            "comment": {"c_order": 30, "c_type": "varchar(40)"},
+            "hostname": {"c_order": 40, "c_type": "varchar(40)"},
+            "ip": {"c_order": 50, "c_type": "varchar(27)"},
+            "reachable": {"c_order": 60, "c_type": "tinyint(1)"},
+            "last_activity": {"c_order": 70, "c_type": "datetime"},
+            "last_time_reachable": {"c_order": 80, "c_type": "datetime"},
+            "src": {"c_order": 90, "c_type": "varchar(40)"},
+        },
     },
-    u'fw_redir': {
-        u'uri': u'/fw/redir/',
-        u'cols_def': {'id': {u'c_order': 0, u'c_type': u'int(11)', u'is_id': True},
-                      'src_ip': {u'c_order': 10, u'c_type': u'varchar(15)'},
-                      'ip_proto': {u'c_order': 20, u'c_type': u'varchar(10)'},
-                      'wan_port_start': {u'c_order': 30, u'c_type': u'int(11)'},
-                      'wan_port_end': {u'c_order': 40, u'c_type': u'int(11)'},
-                      'lan_port': {u'c_order': 50, u'c_type': u'int(11)'},
-                      'lan_ip': {u'c_order': 60, u'c_type': u'varchar(15)'},
-                      'hostname': {u'c_order': 70, u'c_type': u'varchar(40)'},
-                      'enabled': {u'c_order': 80, u'c_type': u'tinyint(1)'},
-                      'comment': {u'c_order': 90, u'c_type': u'varchar(80)'},
-                      'src': {u'c_order': 99, u'c_type': u'varchar(40)'},
-                      }
+    "fw_redir": {
+        "uri": "/fw/redir/",
+        "cols_def": {
+            "id": {"c_order": 0, "c_type": "int(11)", "is_id": True},
+            "src_ip": {"c_order": 10, "c_type": "varchar(15)"},
+            "ip_proto": {"c_order": 20, "c_type": "varchar(10)"},
+            "wan_port_start": {"c_order": 30, "c_type": "int(11)"},
+            "wan_port_end": {"c_order": 40, "c_type": "int(11)"},
+            "lan_port": {"c_order": 50, "c_type": "int(11)"},
+            "lan_ip": {"c_order": 60, "c_type": "varchar(15)"},
+            "hostname": {"c_order": 70, "c_type": "varchar(40)"},
+            "enabled": {"c_order": 80, "c_type": "tinyint(1)"},
+            "comment": {"c_order": 90, "c_type": "varchar(80)"},
+            "src": {"c_order": 99, "c_type": "varchar(40)"},
+        },
     },
-    u'dynamic_lease': {
-        u'uri': u'/dhcp/dynamic_lease/',
-        u'cols_def': {'mac': {u'c_order': 0, u'c_type': u'varchar(17)', u'is_id': True},
-                      'hostname': {u'c_order': 10, u'c_type': u'varchar(40)'},
-                      'ip': {u'c_order': 20, u'c_type': u'varchar(27)'},
-                      'lease_remaining': {u'c_order': 30, u'c_type': u'int(11)'},
-                      'assign_time': {u'c_order': 40, u'c_type': u'datetime'},
-                      'refresh_time': {u'c_order': 50, u'c_type': u'datetime'},
-                      'is_static': {u'c_order': 60, u'c_type': u'tinyint(1)'},
-                      'comment': {u'c_order': 70, u'c_type': u'varchar(40)'},
-                      'src': {u'c_order': 99, u'c_type': u'varchar(40)'},
-                      }
+    "dynamic_lease": {
+        "uri": "/dhcp/dynamic_lease/",
+        "cols_def": {
+            "mac": {"c_order": 0, "c_type": "varchar(17)", "is_id": True},
+            "hostname": {"c_order": 10, "c_type": "varchar(40)"},
+            "ip": {"c_order": 20, "c_type": "varchar(27)"},
+            "lease_remaining": {"c_order": 30, "c_type": "int(11)"},
+            "assign_time": {"c_order": 40, "c_type": "datetime"},
+            "refresh_time": {"c_order": 50, "c_type": "datetime"},
+            "is_static": {"c_order": 60, "c_type": "tinyint(1)"},
+            "comment": {"c_order": 70, "c_type": "varchar(40)"},
+            "src": {"c_order": 99, "c_type": "varchar(40)"},
         },
-    u'contact': {
-        u'uri': u'/contact/',
-        u'cols_def': {'id': {u'c_order': 0, u'c_type': u'int(11)', u'is_id': True},
-                      'display_name': {u'c_order': 10, u'c_type': u'varchar(80)'},
-                      'first_name': {u'c_order': 20, u'c_type': u'varchar(80)'},
-                      'last_name': {u'c_order': 30, u'c_type': u'varchar(80)'},
-                      'birthday': {u'c_order': 40, u'c_type': u'datetime'},
-                      'company': {u'c_order': 50, u'c_type': u'varchar(80)'},
-                      'photo_url': {u'c_order': 60, u'c_type': u'blob'},
-                      'last_update': {u'c_order': 70, u'c_type': u'datetime'},
-                      'notes': {u'c_order': 80, u'c_type': u'varchar(8192)'},
-                      }
+    },
+    "contact": {
+        "uri": "/contact/",
+        "cols_def": {
+            "id": {"c_order": 0, "c_type": "int(11)", "is_id": True},
+            "display_name": {"c_order": 10, "c_type": "varchar(80)"},
+            "first_name": {"c_order": 20, "c_type": "varchar(80)"},
+            "last_name": {"c_order": 30, "c_type": "varchar(80)"},
+            "birthday": {"c_order": 40, "c_type": "datetime"},
+            "company": {"c_order": 50, "c_type": "varchar(80)"},
+            "photo_url": {"c_order": 60, "c_type": "blob"},
+            "last_update": {"c_order": 70, "c_type": "datetime"},
+            "notes": {"c_order": 80, "c_type": "varchar(8192)"},
         },
-    u'contact_number': {
-        u'uri': u'/contact/{}/numbers/',
-        u'cols_def': {'id': {u'c_order': 0, u'c_type': u'int(11)', u'is_id': True},
-                      'contact_id': {u'c_order': 10, u'c_type': u'int(11)'},
-                      'type': {u'c_order': 20, u'c_type': u'varchar(10)', u'c_name': u'nbr_type'},
-                      'number': {u'c_order': 30, u'c_type': u'varchar(80)'},
-                      'is_default': {u'c_order': 40, u'c_type': u'tinyint(1)'},
-                      'is_own': {u'c_order': 50, u'c_type': u'tinyint(1)'},
-                      }
+    },
+    "contact_number": {
+        "uri": "/contact/{}/numbers/",
+        "cols_def": {
+            "id": {"c_order": 0, "c_type": "int(11)", "is_id": True},
+            "contact_id": {"c_order": 10, "c_type": "int(11)"},
+            "type": {
+                "c_order": 20,
+                "c_type": "varchar(10)",
+                "c_name": "nbr_type",
+            },
+            "number": {"c_order": 30, "c_type": "varchar(80)"},
+            "is_default": {"c_order": 40, "c_type": "tinyint(1)"},
+            "is_own": {"c_order": 50, "c_type": "tinyint(1)"},
         },
-    u'contact_address': {
-        u'uri': u'/contact/',
-        u'cols_def': {'id': {u'c_order': 0, u'c_type': u'int(11)', u'is_id': True},
-                      'contact_id': {u'c_order': 10, u'c_type': u'int(11)'},
-                      'type': {u'c_order': 20, u'c_type': u'varchar(10)', u'c_name': u'address_type'},
-                      'number': {u'c_order': 30, u'c_type': u'varchar(128)'},
-                      'street': {u'c_order': 40, u'c_type': u'varchar(128)'},
-                      'street2': {u'c_order': 50, u'c_type': u'varchar(128)'},
-                      'city': {u'c_order': 60, u'c_type': u'varchar(80)'},
-                      'zipcode': {u'c_order': 70, u'c_type': u'varchar(80)'},
-                      'country': {u'c_order': 80, u'c_type': u'varchar(80)'},
-                      }
+    },
+    "contact_address": {
+        "uri": "/contact/",
+        "cols_def": {
+            "id": {"c_order": 0, "c_type": "int(11)", "is_id": True},
+            "contact_id": {"c_order": 10, "c_type": "int(11)"},
+            "type": {
+                "c_order": 20,
+                "c_type": "varchar(10)",
+                "c_name": "address_type",
+            },
+            "number": {"c_order": 30, "c_type": "varchar(128)"},
+            "street": {"c_order": 40, "c_type": "varchar(128)"},
+            "street2": {"c_order": 50, "c_type": "varchar(128)"},
+            "city": {"c_order": 60, "c_type": "varchar(80)"},
+            "zipcode": {"c_order": 70, "c_type": "varchar(80)"},
+            "country": {"c_order": 80, "c_type": "varchar(80)"},
         },
-    u'contact_url': {
-        u'uri': u'/contact/',
-        u'cols_def': {'id': {u'c_order': 0, u'c_type': u'int(11)', u'is_id': True},
-                      'contact_id': {u'c_order': 10, u'c_type': u'int(11)'},
-                      'type': {u'c_order': 20, u'c_type': u'varchar(10)', u'c_name': u'url_type'},
-                      'url': {u'c_order': 30, u'c_type': u'varchar(128)'},
-                      }
+    },
+    "contact_url": {
+        "uri": "/contact/",
+        "cols_def": {
+            "id": {"c_order": 0, "c_type": "int(11)", "is_id": True},
+            "contact_id": {"c_order": 10, "c_type": "int(11)"},
+            "type": {
+                "c_order": 20,
+                "c_type": "varchar(10)",
+                "c_name": "url_type",
+            },
+            "url": {"c_order": 30, "c_type": "varchar(128)"},
         },
-    u'contact_email': {
-        u'uri': u'/contact/',
-        u'cols_def': {'id': {u'c_order': 0, u'c_type': u'int(11)', u'is_id': True},
-                      'contact_id': {u'c_order': 10, u'c_type': u'int(11)'},
-                      'type': {u'c_order': 20, u'c_type': u'varchar(10)', u'c_name': u'email_type'},
-                      'email': {u'c_order': 30, u'c_type': u'varchar(128)'},
-                      }
+    },
+    "contact_email": {
+        "uri": "/contact/",
+        "cols_def": {
+            "id": {"c_order": 0, "c_type": "int(11)", "is_id": True},
+            "contact_id": {"c_order": 10, "c_type": "int(11)"},
+            "type": {
+                "c_order": 20,
+                "c_type": "varchar(10)",
+                "c_name": "email_type",
+            },
+            "email": {"c_order": 30, "c_type": "varchar(128)"},
         },
-    u'contact_group': {
-        u'uri': u'/contact/',
-        u'cols_def': {'contact_id': {u'c_order': 10, u'c_type': u'int(11)', u'is_id': True},
-                      'group_id': {u'c_order': 20, u'c_type': u'int(11)', u'is_id': True},
-                      }
+    },
+    "contact_group": {
+        "uri": "/contact/",
+        "cols_def": {
+            "contact_id": {"c_order": 10, "c_type": "int(11)", "is_id": True},
+            "group_id": {"c_order": 20, "c_type": "int(11)", "is_id": True},
         },
-    u'group': {
-        u'uri': u'/group/',
-        u'cols_def': {'id': {u'c_order': 10, u'c_type': u'int(11)', u'is_id': True},
-                      'name': {u'c_order': 20, u'c_type': u'varchar(80)'},
-                      }
-        }
-    }
+    },
+    "group": {
+        "uri": "/group/",
+        "cols_def": {
+            "id": {"c_order": 10, "c_type": "int(11)", "is_id": True},
+            "name": {"c_order": 20, "c_type": "varchar(80)"},
+        },
+    },
+}
 
 
 class FbxException(Exception):
-    """ Exception for FreeboxOS domain """
+    """Exception for FreeboxOS domain."""
 
     def __init__(self, reason):
         self.reason = reason
@@ -180,26 +213,23 @@ class FbxException(Exception):
 class FbxObj:
     """Fbx generic object"""
 
-    def __init__(self, ctrl, data, list=None):
-        """Constructor"""
+    def __init__(self, ctrl, data, obj_list=None):
         try:
             from fbxosbase import FbxHttp
-        except:
+        except ImportError:
             from fbxostools.fbxosbase import FbxHttp
+
         self._ctrl = ctrl
-        if ctrl is not None:
-            self._http = FbxHttp(self._ctrl._conf)
-        else:
-            self._http = None
-        self._id_name = u'id'
+        self._http = FbxHttp(self._ctrl._conf) if ctrl is not None else None
+        self._id_name = "id"
         self._data = data
-        self._table_name = u''
-        self._uri = u''
-        self._src = u''
-        self._json = u''
+        self._table_name = ""
+        self._uri = ""
+        self._src = ""
+        self._json = ""
         self._cols_def = {}
         self._table = None
-        self._list = list
+        self._list = obj_list
         self.init()
         if data is not None:
             self._init_from_data()
@@ -208,36 +238,31 @@ class FbxObj:
         """Class specific initial processing"""
         pass
 
-    def _set_property_by_id(self, uri, id, data):
-
-        # PUT new value
-        uri = '{}{}'.format(uri, self.id)
-
-        # PUT
+    def _set_property_by_id(self, uri, obj_id, data):
+        target_uri = f"{uri}{obj_id}"
         try:
-            resp = self._http.put(uri, data=data, no_login=False)
-        except requests.exceptions.Timeout as exc:
-            raise exc
+            resp = self._http.put(target_uri, data=data, no_login=False)
+        except requests.exceptions.Timeout:
+            raise
 
         if not resp.success:
-            raise FbxException('Request failure: {}'.format(resp))
+            raise FbxException(f"Request failure: {resp}")
 
     def _init_from_data(self):
         pass
 
-    def _get_by_id(self, uri, id):
-
-        # GET freebox object
-        uri = '{}{}'.format(uri, id)
-
-        # GET
+    def _get_by_id(self, uri, obj_id):
+        target_uri = f"{uri}{obj_id}"
         try:
-            resp = self._http.get(uri, no_login=False)
-        except requests.exceptions.Timeout as exc:
-            raise exc
+            resp = self._http.get(target_uri, no_login=False)
+        except requests.exceptions.Timeout:
+            raise
 
         if not resp.success:
-            raise FbxException('Request failure: {}\nid:{}, uri:{}'.format(resp.whole_content, id, uri))
+            raise FbxException(
+                f"Request failure: {resp.whole_content}\n"
+                f"id:{obj_id}, uri:{target_uri}"
+            )
 
         self._data = resp.result
         self._json = resp.whole_content
@@ -246,21 +271,19 @@ class FbxObj:
 
     def sql_build(self, replace=False):
         sql_update = self._table.sql_build(self, replace=True)
-        table_name = u'`%s`' % (self._table.table_name)
-        sql_update = sql_update.format(table_name)
-        return sql_update
+        table_name = f"`{self._table.table_name}`"
+        return sql_update.format(table_name)
 
     def save_to_db(self):
         print("1.FbxObj: save_to_db")
-        (query, values) = self._table.sql_build_ph(self, replace=True)
+        query, values = self._table.sql_build_ph(self, replace=True)
         self.ctrl.conf._db.query_update_ph(self._table, query, values)
-        return
 
-    def get_by_id(self, id):
-        return self._get_by_id(self._uri, id)
+    def get_by_id(self, obj_id):
+        return self._get_by_id(self._uri, obj_id)
 
     def _set_table_name(self, table_name):
-        return
+        pass
 
     @property
     def sql_insert(self):
