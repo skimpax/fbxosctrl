@@ -148,7 +148,7 @@ class FbxConfiguration:
     @resp_as_csv.setter
     def resp_as_csv(self, resp_as_csv):
         self._resp_as_csv = resp_as_csv
-    
+
     @property
     def resp_archive(self):
         return self._resp_archive
