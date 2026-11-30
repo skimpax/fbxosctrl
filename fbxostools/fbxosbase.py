@@ -750,7 +750,7 @@ def main():
     from fbxosobj import FbxGroups, FbxGroup
     from fbxosobj import FbxDhcpStaticLeases, FbxDhcpStaticLease
     from fbxosobj import FbxDhcpStaticLeasesX, FbxDhcpDynamicLeasesX
-    from fbxosobj import FbxDhcpDynamicLeases, FbxDhcpDynamicLease
+    from fbxosobj import FbxDhcpDynamicLeases
     from fbxosobj import FbxPortForwardings, FbxPortForwarding
     from fbxosobj import table_defs
     from fbxosdb import FbxDbTable
@@ -819,7 +819,7 @@ def main():
         for static_lease in static_leases:
             print(static_lease)
         # FbxDhcpStaticLease (extended)
-        dynamic_leases = FbxDhcpDynamicLeases(ctrl)
+        dynamic_leases = s(ctrl)
         static_leasesx = FbxDhcpStaticLeasesX(ctrl, dynamic_leases)
         print('\nStatic leases from freebox (extended):')
         for static_lease in static_leasesx:
@@ -865,9 +865,9 @@ def main():
             print('AssertionError: Update call failed')
         port_forwarding.comment = 'Test1'
 
-    def test_FbxDhcpDynamicLease():
-        # FbxDhcpDynamicLease
-        dynamic_leases = FbxDhcpDynamicLeases(ctrl)
+    def test_():
+        # 
+        dynamic_leases = s(ctrl)
         static_leases = FbxDhcpStaticLeases(ctrl)
         print('\nDynamic leases from freebox:')
         for dynamic_lease in dynamic_leases:
@@ -875,7 +875,7 @@ def main():
         print('\nSave dynamic leases into database:')
         dynamic_leases.save_to_db()
 
-        dynamic_leases = FbxDhcpDynamicLeases(ctrl, empty=True)
+        dynamic_leases = s(ctrl, empty=True)
         t_dynamic_leases = FbxDbTable(
             'dynamic_lease', 'mac', table_defs['dynamic_lease']['cols_def']
         )
