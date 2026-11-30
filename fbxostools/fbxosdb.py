@@ -29,7 +29,7 @@ g_log_enabled = False
 
 def log(what):
     """Logger function"""
-    global g_log_enabled
+    # global g_log_enabled
     if g_log_enabled:
         print(what)
 
@@ -121,7 +121,7 @@ class FbxDbLite:
             rows = c.execute(query)
         except sqlite3.OperationalError:
             print(query)
-            return(None, None)
+            return (None, None)
 
         for row in rows:
             row_keys = row.keys()
@@ -327,9 +327,9 @@ class FbxDbTable:
             cond = u"`{}` = {}".format(field_name, value)
         elif id_type in [u'tinyint(1)']:
             if id:
-                cond = u"`{}` = 1".format(field_name, value)
+                cond = u"`{}` = 1".format(field_name)
             else:
-                cond = u"`{}` = 0".format(field_name, value)
+                cond = u"`{}` = 0".format(field_name)
         else:
             cond = u"`{}` = '{}'".format(field_name, value)
         return cond
