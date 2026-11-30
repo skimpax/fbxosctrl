@@ -321,7 +321,7 @@ class FbxConfiguration:
 
 
 class FbxResponse:
-    """"Response from Freebox"""
+    """Response from Freebox"""
 
     @staticmethod
     def build(jsonresp):
@@ -330,12 +330,10 @@ class FbxResponse:
 
     def __init__(self, jsonresp):
         """Constructor"""
-        # convert to obj
         self._resp = json.loads(jsonresp)
-        # expected content checks
         if self._resp.get('success') is None:
             raise FbxException('Mandatory field missing: success')
-        elif self._resp.get('success') is not True and self._resp['success'] is not False:
+        elif not isinstance(self._resp.get('success'), bool):
             raise FbxException('Field success must be either true or false')
 
         if self._resp['success'] is False:
@@ -371,7 +369,7 @@ class FbxResponse:
 
 
 class FbxHttp():
-    """"HTTP transporter"""
+    """HTTP transporter"""
 
     def __init__(self, conf):
         """Constructor"""
@@ -472,7 +470,9 @@ class FbxHttp():
 
         return FbxResponse.build(r.text)
 
-    def post_do(self, uri, data={}, timeout=None, no_login=False):
+    def post_do(self, uri, data=None, timeout=None, no_login=False):
+        if data is None:
+            data = {}
         if not no_login:
             self._login()
 
@@ -486,11 +486,12 @@ class FbxHttp():
             verify=self._certificates_file,
             data=jdata,
             headers=self.headers,
-            timeout=timeout if timeout is not None else self._http_timeout)
+            timeout=timeout if timeout is not None else self._http_timeout
+        )
         log('POST response: {}'.format(r.text))
         return r
 
-    def post(self, uri, data={}, timeout=None, no_login=False):
+    def post(self, uri, data=None, timeout=None, no_login=False):
         """POST request"""
         log(">>> post")
         try_cpt = 0
@@ -606,7 +607,7 @@ class FbxHttp():
         with open(self._certificates_file, 'w') as of:
             of.write(
                 # see https://dev.freebox.fr/sdk/os/# for content below
-"""-----BEGIN CERTIFICATE-----
+                """-----BEGIN CERTIFICATE-----
 MIICWTCCAd+gAwIBAgIJAMaRcLnIgyukMAoGCCqGSM49BAMCMGExCzAJBgNVBAYT
 AkZSMQ8wDQYDVQQIDAZGcmFuY2UxDjAMBgNVBAcMBVBhcmlzMRMwEQYDVQQKDApG
 cmVlYm94IFNBMRwwGgYDVQQDDBNGcmVlYm94IEVDQyBSb290IENBMB4XDTE1MDkw
