@@ -55,7 +55,7 @@ def fbx_question_yn(question):
 
 
 class FbxException(Exception):
-    """ Exception for FreeboxOS domain """
+    """Exception for FreeboxOS domain"""
 
     def __init__(self, reason):
         self.reason = reason
@@ -188,7 +188,7 @@ class FbxConfiguration:
         log('>>> load')
         try:
             from fbxosdb import FbxDbLite
-        except:
+        except ImportError:
             from fbxostools.fbxosdb import FbxDbLite
         self._db = FbxDbLite(self._db_file)
         self._load_addressing_params()
@@ -210,18 +210,16 @@ class FbxConfiguration:
             self._create_db_file()
 
     def has_registration_params(self):
-        """ Indicate whether registration params look initialized """
+        """Indicate whether registration params look initialized"""
         log('>>> has_registration_params')
-        if (self._reg_params and
-                (self._reg_params.get('track_id') is not None) and
-                (self._reg_params.get('app_token') != '')):
-            return True
-        else:
-            return False
+        return bool(
+            self._reg_params
+            and (self._reg_params.get('track_id') is not None)
+            and (self._reg_params.get('app_token') != '')
+        )
 
     def api_address(self, api_url=None):
         """Build the full API URL based on the mDNS info"""
-
         api_version = self._addr_params['api_version']
         # No use with API version 12 !!
         # major_api_version=self._addr_params['api_version'][:1]
@@ -233,10 +231,9 @@ class FbxConfiguration:
         # FIXED !!??
         # major_api_version=4
         # print(f'api_version={ api_version } major_api_version={ major_api_version }')
-
         url = '{freebox_addr}{api_base_url}v{major_api_version}'.format(
-            freebox_addr = self.freebox_address,
-            api_base_url = self._addr_params['api_base_url'],
+            freebox_addr=self.freebox_address,
+            api_base_url=self._addr_params['api_base_url'],
             major_api_version=major_api_version)
         if api_url:
             if api_url[0] != '/':
@@ -251,7 +248,7 @@ class FbxConfiguration:
             r = Zeroconf()
             serv_info = r.get_service_info('_fbx-api._tcp.local.', 'Freebox Server._fbx-api._tcp.local.')
             info['api_domain'] = serv_info.properties[b'api_domain'].decode()
-            info['https_available'] = True if serv_info.properties[b'https_available'] == b'1' else False
+            info['https_available'] = serv_info.properties[b'https_available'] == b'1'
             info['https_port'] = int(serv_info.properties[b'https_port'])
             info['api_base_url'] = serv_info.properties[b'api_base_url'].decode()
             info['api_version'] = serv_info.properties[b'api_version'].decode()
@@ -268,7 +265,7 @@ class FbxConfiguration:
         return info
 
     def _save_registration_params(self):
-        """ Save registration parameters (app_id/token) to a local file """
+        """Save registration parameters (app_id/token) to a local file"""
         log('>>> save_registration_params')
         with open(self._reg_file, 'w') as of:
             json.dump(self._reg_params, of, indent=True, sort_keys=True)
@@ -285,12 +282,13 @@ class FbxConfiguration:
         elif self._addr_params is None:
             mdns_info = self._fetch_fbx_mdns_info_via_mdns()
             log('Freebox mDNS info: {}'.format(mdns_info))
-            self._addr_params = {}
-            self._addr_params['protocol'] = 'https' if mdns_info['https_available'] else 'http'
-            self._addr_params['api_domain'] = mdns_info['api_domain']
-            self._addr_params['port'] = mdns_info['https_port']
-            self._addr_params['api_base_url'] = mdns_info['api_base_url']
-            self._addr_params['api_version'] = mdns_info['api_version']
+            self._addr_params = {
+                'protocol': 'https' if mdns_info['https_available'] else 'http',
+                'api_domain': mdns_info['api_domain'],
+                'port': mdns_info['https_port'],
+                'api_base_url': mdns_info['api_base_url'],
+                'api_version': mdns_info['api_version']
+            }
             print(f"[mdns] api_version={self._addr_params['api_version']} ")
             with open(self._addr_file, 'w') as of:
                 json.dump(self._addr_params, of, indent=True, sort_keys=True)
@@ -549,7 +547,7 @@ class FbxHttp():
         return FbxResponse.build(r.text)
 
     def _login(self):
-        """ Login to FreeboxOS using API credentials """
+        """Login to FreeboxOS using API credentials"""
         log(">>> _login")
         if not self._is_logged_in:
             self._session_token = None
@@ -588,7 +586,7 @@ class FbxHttp():
             self._is_logged_in = True
 
     def _logout(self):
-        """ logout from FreeboxOS """
+        """logout from FreeboxOS"""
         log(">>> _logout")
         if self._is_logged_in:
             url = self._conf.api_address('/login/logout/')
@@ -659,7 +657,7 @@ S27oDfFq04XSox7JM9HdTt2hLK96x1T7FpFrBTnALzb7vHv9MhXqAT90fPR/8A==
 
 
 class FreeboxOSCtrlBase:
-    """ Base class """
+    """Base class"""
     def __init__(self):
         """Constructor"""
         self._conf = FbxConfiguration(g_app_desc)
