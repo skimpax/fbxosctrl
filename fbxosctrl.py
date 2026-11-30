@@ -1642,15 +1642,14 @@ class FreeboxOSCli:
 
         return argsdict
 
-
- def dispatch(self, args):
-     """Call controller action"""
-     log(f'dispatch(self, {args})')
-     for cmd in args:
-         if args[cmd]:
-             log(f"Calling handler for cmd='{cmd}'")
-             log(f"handler={self._cmd_handlers.get(cmd)}")
-             return self._cmd_handlers.get(cmd, self._parser.print_help)()
+    def dispatch(self, args):
+        """Call controller action"""
+        log(f'dispatch(self, {args})')
+        for cmd in args:
+            if args[cmd]:
+                log(f"Calling handler for cmd='{cmd}'")
+                log(f"handler={self._cmd_handlers.get(cmd)}")
+                return self._cmd_handlers.get(cmd, self._parser.print_help)()
 
 
 def main():
