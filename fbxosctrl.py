@@ -498,7 +498,6 @@ class FbxServiceDhcp(FbxService):
     def get_static_leases(self):
         """List the DHCP static leases on going."""
         log(">>> get_static_leases")
-        self._dyn_leases = FbxDhcpDynamicLeases(self._ctrl)
 
         def load_from_archive(svc):
             log(f"dhcp: load_from_archive({svc})")
@@ -514,6 +513,7 @@ class FbxServiceDhcp(FbxService):
             self._st_leases = load_from_archive(self)
         else:
             log("dhcp: calling FbxDhcpStaticLeasesX(..)")
+            self._dyn_leases = FbxDhcpDynamicLeases(self._ctrl)
             self._st_leases = FbxDhcpStaticLeasesX(
                 self._ctrl, self._dyn_leases
             )
@@ -569,14 +569,22 @@ class FbxServiceDhcp(FbxService):
                                 )
             return 0
 
+        if len(self._st_leases) == 0:
+            if not self._conf.resp_as_json and not self._conf.resp_as_csv:
+                print('No static leases')
+            return 0
+
+        if not self._conf.resp_as_json and not self._conf.resp_as_csv:
+            print('{} static leases'.format(len(self._st_leases)))
+
         if self._conf.resp_save:
             self._st_leases.save_to_db()
 
-        if self._conf.resp_as_csv and self._conf.resp_archive is False:
+        if self._conf.resp_as_csv:
             print(self._st_leases.to_csv())
             return 0
 
-        if self._conf.resp_as_json and self._conf.resp_archive is False:
+        if self._conf.resp_as_json:
             return self._st_leases.json
 
         count = 0
@@ -585,6 +593,7 @@ class FbxServiceDhcp(FbxService):
             print('{}# {}'.format(count, st_lease))
 
         return count > 0
+
 
     def get_config(self):
         """Get the current DHCP config"""
@@ -621,11 +630,11 @@ class FbxServiceDhcp(FbxService):
         if self._conf.resp_save:
             self._dyn_leases.save_to_db()
 
-        if self._conf.resp_as_csv and self._conf.resp_archive is False:
+        if self._conf.resp_as_csv:
             print(self._dyn_leases.to_csv())
             return 0
 
-        if self._conf.resp_as_json and self._conf.resp_archive is False:
+        if self._conf.resp_as_json:
             return self._dyn_leases.json
 
         tcount = 0
@@ -985,11 +994,11 @@ class FbxServicePortForwarding(FbxService):
             log("get_port_forwardings(self): self._conf.resp_save")
             self._pfwds.save_to_db()
 
-        if self._conf.resp_as_csv and self._conf.resp_archive is False:
+        if self._conf.resp_as_csv:
             print(self._pfwds.to_csv())
             return 0
 
-        if self._conf.resp_as_json and self._conf.resp_archive is False:
+        if self._conf.resp_as_json:
             return self._pfwds.json
 
         tcount = 0
@@ -1126,11 +1135,11 @@ class FbxServiceContact(FbxService):
         if self._conf.resp_save:
             self._contacts.save_to_db()
 
-        if self._conf.resp_as_csv and self._conf.resp_archive is False:
+        if self._conf.resp_as_csv:
             print(self._contacts.to_csv())
             return 0
 
-        if self._conf.resp_as_json and self._conf.resp_archive is False:
+        if self._conf.resp_as_json:
             return self._contacts.json
 
         tcount = 0
@@ -1173,6 +1182,11 @@ class FbxServiceCall(FbxService):
         else:
             self._calls = FbxCalls(self._ctrl)
 
+        if new_only:
+            self._calls._list = [
+                call for call in self._calls if call.new is True
+            ]
+
         if len(self._calls) == 0:
             if not self._conf.resp_as_json and not self._conf.resp_as_csv:
                 print('No calls')
@@ -1184,17 +1198,15 @@ class FbxServiceCall(FbxService):
         if self._conf.resp_save:
             self._calls.save_to_db()
 
-        if self._conf.resp_as_csv and self._conf.resp_archive is False:
+        if self._conf.resp_as_csv:
             print(self._calls.to_csv())
             return 0
 
-        if self._conf.resp_as_json and self._conf.resp_archive is False:
+        if self._conf.resp_as_json:
             return self._calls.json
 
         count = 0
         for call in self._calls:
-            if new_only and call.new is False:
-                continue
             count += 1
             print('{}# {}'.format(count, call))
 
