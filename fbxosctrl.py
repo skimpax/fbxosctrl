@@ -496,80 +496,93 @@ class FbxServiceDhcp(FbxService):
         pass
 
     def get_static_leases(self):
-        """ List the DHCP leases on going"""
-
+        """List the DHCP static leases on going."""
         log(">>> get_static_leases")
         self._dyn_leases = FbxDhcpDynamicLeases(self._ctrl)
 
         def load_from_archive(svc):
-            print(f"pfwd: load_from_archive({svc})")
+            log(f"dhcp: load_from_archive({svc})")
             st_leases = FbxDhcpStaticLeases(svc._ctrl, empty=True)
-            t_st_leases = FbxDbTable(u'static_lease', u'id', table_defs[u'static_lease'][u'cols_def'])
+            t_st_leases = FbxDbTable(
+                'static_lease', 'id', table_defs['static_lease']['cols_def']
+            )
             st_leases.load_from_db(svc._ctrl, FbxDhcpStaticLease, t_st_leases)
             return st_leases
 
         if self._conf.resp_archive:
-            print("archive: calling load_from_archive(self)")
+            log("archive: calling load_from_archive(self)")
             self._st_leases = load_from_archive(self)
         else:
-            print("pfwd: calling FbxDhcpStaticLeasesX(..)")
-            self._st_leases = FbxDhcpStaticLeasesX(self._ctrl, self._dyn_leases)
+            log("dhcp: calling FbxDhcpStaticLeasesX(..)")
+            self._st_leases = FbxDhcpStaticLeasesX(
+                self._ctrl, self._dyn_leases
+            )
 
         if self._conf.resp_restore:
-            print("restore: calling load_from_archive(self)")
-            # TODO: die(u'\nMissing static leases')
+            log("restore: calling load_from_archive(self)")
             self._st_leases_arc = load_from_archive(self)
-            # look for missing static leases
-            print(u'\nMissing leases')
+            print('\nMissing leases')
             for st_lease_arc in self._st_leases_arc:
                 st_lease_fbx = self._st_leases.get_by_id(st_lease_arc.mac)
                 if st_lease_fbx is None:
                     print(st_lease_arc)
-                    if fbx_question_yn(u'Restore'):
-                        data = {u"mac": st_lease_arc.mac, u"ip": st_lease_arc.ip, u"comment": st_lease_arc.comment}
-                        print(u'Restore', data)
-                        url = u'/dhcp/static_lease/'
+                    if fbx_question_yn('Restore'):
+                        data = {
+                            "mac": st_lease_arc.mac,
+                            "ip": st_lease_arc.ip,
+                            "comment": st_lease_arc.comment,
+                        }
+                        print('Restore', data)
+                        url = '/dhcp/static_lease/'
                         resp = self._http.post(url, data=data)
                         if not resp.success:
-                            raise FbxException('Request failure: {}'.format(resp))
+                            raise FbxException(
+                                'Request failure: {}'.format(resp)
+                            )
 
-            # look for leases to update
-            print(u'\nLeases to update')
+            print('\nLeases to update')
             for st_lease_arc in self._st_leases_arc:
                 st_lease_fbx = self._st_leases.get_by_id(st_lease_arc.mac)
                 if st_lease_fbx is not None:
-                    data = {u"mac": st_lease_arc.mac}
+                    data = {"mac": st_lease_arc.mac}
                     to_restore = False
-                    for key in [u'ip', u'comment']:
-                        if getattr(st_lease_arc, key) != getattr(st_lease_fbx, key):
+                    for key in ['ip', 'comment']:
+                        if (
+                            getattr(st_lease_arc, key)
+                            != getattr(st_lease_fbx, key)
+                        ):
                             to_restore = True
                             data[key] = getattr(st_lease_arc, key)
                     if to_restore:
                         print(st_lease_arc)
                         print(st_lease_fbx)
                         print(data)
-                        if fbx_question_yn(u'Update'):
-                            print(u'Update', data)
-                            url = u'/dhcp/static_lease/{}'.format(st_lease_arc.mac)
+                        if fbx_question_yn('Update'):
+                            print('Update', data)
+                            url = '/dhcp/static_lease/{}'.format(
+                                st_lease_arc.mac
+                            )
                             resp = self._http.put(url, data=data)
                             if not resp.success:
-                                raise FbxException('Request failure: {}'.format(resp))
+                                raise FbxException(
+                                    'Request failure: {}'.format(resp)
+                                )
             return 0
 
         if self._conf.resp_save:
             self._st_leases.save_to_db()
 
+        if self._conf.resp_as_csv and self._conf.resp_archive is False:
+            print(self._st_leases.to_csv())
+            return 0
+
         if self._conf.resp_as_json and self._conf.resp_archive is False:
             return self._st_leases.json
 
         count = 0
-        # for new call only, we display new calls only
         for st_lease in self._st_leases:
-            # if new_only and call.new is False:
-            #     continue
             count += 1
-            # st_lease to be displayed
-            print(u'{}# {}'.format(count, st_lease))
+            print('{}# {}'.format(count, st_lease))
 
         return count > 0
 
@@ -580,30 +593,37 @@ class FbxServiceDhcp(FbxService):
         return resp
 
     def get_dhcp_leases(self):
-        """ List the DHCP dynamic leases on going"""
-
+        """List the DHCP dynamic leases on going."""
         log(">>> get_dynamic_leases")
         self._st_leases = FbxDhcpStaticLeases(self._ctrl)
 
         if self._conf.resp_archive:
             self._dyn_leases = FbxDhcpDynamicLeases(self._ctrl, empty=True)
-            t_dyn_leases = FbxDbTable(u'dynamic_lease', u'mac', table_defs[u'dynamic_lease'][u'cols_def'])
-            self._dyn_leases.load_from_db(self._ctrl, FbxDhcpDynamicLease, t_dyn_leases)
+            t_dyn_leases = FbxDbTable(
+                'dynamic_lease', 'mac', table_defs['dynamic_lease']['cols_def']
+            )
+            self._dyn_leases.load_from_db(
+                self._ctrl, FbxDhcpDynamicLease, t_dyn_leases
+            )
         else:
-            self._dyn_leases = FbxDhcpDynamicLeasesX(self._ctrl, self._st_leases)
+            self._dyn_leases = FbxDhcpDynamicLeasesX(
+                self._ctrl, self._st_leases
+            )
 
         if len(self._dyn_leases) == 0:
-            print('No DHCP leases')
+            if not self._conf.resp_as_json and not self._conf.resp_as_csv:
+                print('No DHCP leases')
             return 0
 
-        if self._conf.resp_as_json is False:
+        if not self._conf.resp_as_json and not self._conf.resp_as_csv:
             print('{} DHCP leases'.format(len(self._dyn_leases)))
-
-        if self._conf.resp_as_csv and self._conf.resp_archive is False:
-            return self._dyn_leases.to_csv()
 
         if self._conf.resp_save:
             self._dyn_leases.save_to_db()
+
+        if self._conf.resp_as_csv and self._conf.resp_archive is False:
+            print(self._dyn_leases.to_csv())
+            return 0
 
         if self._conf.resp_as_json and self._conf.resp_archive is False:
             return self._dyn_leases.json
@@ -617,8 +637,7 @@ class FbxServiceDhcp(FbxService):
                 continue
             count += 1
             tcount += 1
-            # st_lease to be displayed
-            print(u'{}# {}'.format(count, dyn_lease))
+            print('{}# {}'.format(count, dyn_lease))
 
         count = 0
 
@@ -628,123 +647,9 @@ class FbxServiceDhcp(FbxService):
                 continue
             count += 1
             tcount += 1
-            # st_lease to be displayed
-            print(u'{}# {}'.format(count, dyn_lease))
+            print('{}# {}'.format(count, dyn_lease))
 
         return tcount > 0
-
-        return
-
-        if self._conf.resp_restore:
-            die(u'\nNEVER GET HERE - Create static leases')
-            for k, v in self._arc_o_dict.items():
-                """ Create static lease"""
-                if (k not in self._fbx_o_dict.keys()) and v.is_static:
-                    print(v)
-                    """ Restore Y/N"""
-                    to_restore = False
-                    answer = None
-                    while answer not in ("y", "n", "Y", "N", "o", "O"):
-                        answer = input(u"Restore (Y/N): ")
-                        if answer in ("y", "Y", "o", "O"):
-                            to_restore = True
-                        elif answer in ("n", "N"):
-                            to_restore = False
-                    if to_restore:
-                        """ Create missing static lease"""
-                        uri = u'/dhcp/static_lease/'
-                        data = {"mac": v.mac, "ip": v.ip, "comment": v.comment}
-                        resp = self._http.post(uri, data)
-                        if not resp.success:
-                            uri = u'/dhcp/static_lease/{}'.format(v.mac)
-                            data = {"ip": v.ip, "comment": v.comment}
-                            resp = self._http.put(uri, data)
-                            if not resp.success:
-                                print(u'Create failed')
-                            print(u'Updated')
-                            continue
-                        print(u'Created')
-                """ Update static lease"""
-                if (k in self._fbx_o_dict.keys()) and v.is_static:
-                    # todo : compare v with self._fbx_o_dict[k]
-                    to_update = False
-                    ofbx = self._fbx_o_dict[k]
-                    # print(ofbx.comment, v.comment)
-                    if (ofbx.comment != v.comment) or (ofbx.ip != v.ip):
-                        to_update = True
-                    if to_update:
-                        print(v, u'\n Archive:\n', ofbx)
-                        to_restore = False
-                        answer = None
-                        while answer not in ("y", "n", "Y", "N", "o", "O"):
-                            answer = input(u"Update (Y/N): ")
-                            if answer in ("y", "Y", "o", "O"):
-                                to_restore = True
-                            elif answer in ("n", "N"):
-                                to_restore = False
-                        if to_restore:
-                            """ Create missing static lease"""
-                            uri = u'/dhcp/static_lease/{}'.format(v.mac)
-                            data = {"ip": v.ip, "comment": v.comment}
-                            resp = self._http.put(uri, data)
-                            if not resp.success:
-                                print(u'Update failed')
-            return
-
-        log(">>> get_dhcp_leases")
-        # GET dhcp leases
-        uri = '/dhcp/dynamic_lease/'
-        resp = self._http.get(uri)
-
-        if not resp.success:
-            raise FbxException('Request failure: {}'.format(resp))
-
-        # json response format
-        if self._conf.resp_as_json:
-            return resp.whole_content
-
-        # human response format
-        leases = resp.result
-        if leases is None:
-            print('No DHCP leases')
-            return 0
-
-        count = self.save_to_archive(FbxDhcpDynamicLease, leases)
-
-        count = 1
-
-        # To do : use self._fbx_o_dict
-
-        for olease in self._fbx_o_dict.values():
-            print(u'  #{}: {}'.format(count, olease))
-            count += 1
-
-        return
-
-        count = 1
-
-        for lease in leases:
-            if 'host' in lease and lease.get('host').get('reachable'):
-                olease = FbxDhcpDynamicLease(self, lease)
-                print(u'  #{}: {}'.format(count, olease))
-                count += 1
-
-        count = 1
-        print('List of unreachable leases:')
-        for lease in leases:
-            if 'host' in lease and not lease.get('host').get('reachable'):
-                olease = FbxDhcpDynamicLease(self, lease)
-                print(u'  #{}: {}'.format(count, olease))
-                count += 1
-
-        count = 1
-        print('List of other leases:')
-        for lease in leases:
-            if 'host' not in lease:
-                olease = FbxDhcpDynamicLease(self, lease)
-                print(u'  #{}: {}'.format(count, olease))
-                count += 1
-        return 0
 
 
 class FbxServicePortForwarding(FbxService):
@@ -1027,72 +932,62 @@ class FbxServicePortForwarding(FbxService):
         pass
 
     def get_port_forwardings(self):
-        """List the port forwarding on going"""
-
-        print("START get_port_forwardings(self)")
-        # self._pfwds = self.load_from_archive()
-        # sys.exit(1)
-        if self._conf.resp_archive:     # If requested form archive file:
-            # Will merge loaded values with freebox values (from where?)
-            # print(f'num_pfwds={num_pfwds}')
-            print("get_port_forwardings(self): self._conf.resp_archive")
+        """List the port forwardings on going."""
+        log("START get_port_forwardings(self)")
+        if self._conf.resp_archive:
+            log("get_port_forwardings(self): self._conf.resp_archive")
             self._pfwds = self.load_from_archive()
             num_pfwds = len(self._pfwds)
-            print(f'FROM archive: num_pfwds={num_pfwds}')
-        else:                           # else from freebox:
-            # print(f'XX num_pfwds={num_pfwds}')
+            log(f'FROM archive: num_pfwds={num_pfwds}')
+        else:
             self._pfwds = FbxPortForwardings(self._ctrl)
             num_pfwds = len(self._pfwds)
-            print(f'FROM Freebox: num_pfwds={num_pfwds}')
+            log(f'FROM Freebox: num_pfwds={num_pfwds}')
 
         num_pfwds = len(self._pfwds)
         if num_pfwds == 0:
-            print('No port forwardings')
+            if not self._conf.resp_as_json and not self._conf.resp_as_csv:
+                print('No port forwardings')
             return 0
 
-        if self._conf.resp_as_json is False:
+        if not self._conf.resp_as_json and not self._conf.resp_as_csv:
             print(f'{len(self._pfwds)} port forwardings')
+
         if self._conf.resp_restore:
-            print("get_port_forwardings(self): self._conf.resp_restore")
-            # die(u'\nMissing port forwardings')
-            print("get_port_fwd/restore: calling load_from_archive(self)")
+            log("get_port_forwardings(self): self._conf.resp_restore")
             self._pfwds_arc = self.load_from_archive()
-            # look for missing port forwardings
-            print(u'\nMissing port forwardings')
-            # print(f'{ len(self._pfwds) } port forwardings')
+            print('\nMissing port forwardings')
             for pwd_arc in self._pfwds_arc:
-                print(f'pwd_arc:{pwd_arc}\n')
                 pwd_fbx = self._pfwds.get_by_id(pwd_arc.id)
-                print(f'pwd_fbx:{pwd_fbx}\n')
                 if pwd_fbx is None:
                     print(pwd_arc)
-                    # if fbx_question_yn(u'Restore'):
-                    # if True:
                     if pwd_arc.wan_port_start > 32000:
-                        data = {u"enabled": pwd_arc.enabled,
-                                u"comment": pwd_arc.comment,
-                                u"lan_port": pwd_arc.lan_port,
-                                u"wan_port_end": pwd_arc.wan_port_end,
-                                u"wan_port_start": pwd_arc.wan_port_start,
-                                u"lan_ip": pwd_arc.lan_ip,
-                                u"ip_proto": pwd_arc.ip_proto,
-                                u"src_ip": pwd_arc.src_ip,
-                                }
-                        print(u'Restore', data)
-                        url = u'/fw/redir/'
+                        data = {
+                            "enabled": pwd_arc.enabled,
+                            "comment": pwd_arc.comment,
+                            "lan_port": pwd_arc.lan_port,
+                            "wan_port_end": pwd_arc.wan_port_end,
+                            "wan_port_start": pwd_arc.wan_port_start,
+                            "lan_ip": pwd_arc.lan_ip,
+                            "ip_proto": pwd_arc.ip_proto,
+                            "src_ip": pwd_arc.src_ip,
+                        }
+                        print('Restore', data)
+                        url = '/fw/redir/'
                         resp = self._http.post(url, data=data)
                         if not resp.success:
-                            raise FbxException('Request failure: {}'.format(resp))
-
+                            raise FbxException(
+                                'Request failure: {}'.format(resp)
+                            )
             return 0
 
-        # if self._conf.resp_as_json is False:
-        #     print('{} port forwardings'.format(len(self._pfwds)))
-
         if self._conf.resp_save:
-            print("get_port_forwardings(self): self._conf.resp_save")
-            # todo : save to archive
+            log("get_port_forwardings(self): self._conf.resp_save")
             self._pfwds.save_to_db()
+
+        if self._conf.resp_as_csv and self._conf.resp_archive is False:
+            print(self._pfwds.to_csv())
+            return 0
 
         if self._conf.resp_as_json and self._conf.resp_archive is False:
             return self._pfwds.json
@@ -1100,8 +995,6 @@ class FbxServicePortForwarding(FbxService):
         tcount = 0
 
         log(">>> get_enabled_port_forwarding")
-        # num_enable_pfwds = len( self._pfwds )
-        # print(f'Enabled { num_enable_pfwds } port forwardings')
         print('Enabled port forwardings')
         count = 0
         for pfwd in self._pfwds:
@@ -1109,12 +1002,9 @@ class FbxServicePortForwarding(FbxService):
                 continue
             count += 1
             tcount += 1
-            # pfwd to be displayed
-            print(u'- {}# {}'.format(count, pfwd))
+            print('- {}# {}'.format(count, pfwd))
 
         log(">>> get_disabled_port_forwarding")
-        # num_disable_pfwds = len( self._pfwds )
-        # print(f'Disabled { num_disable_pfwds } port forwardings')
         print('Disabled port forwardings')
         count = 0
         for pfwd in self._pfwds:
@@ -1122,8 +1012,7 @@ class FbxServicePortForwarding(FbxService):
                 continue
             count += 1
             tcount += 1
-            # pfwd to be displayed
-            print(u'- {}# {}'.format(count, pfwd))
+            print('- {}# {}'.format(count, pfwd))
 
         return tcount > 0
 
