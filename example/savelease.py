@@ -51,8 +51,9 @@ sqlpc = json.load(fp)
 fp.close()
 
 if DEBUG:
-    print(u'libpath: {}\ntrtlog: {}\ndbfile: {}\nparams{}'.format(libpath,
-          trtlog, dbfile, params))
+    print('trtlog: {}\ndbfile: {}\nparams: {}'.format(
+        trtlog, dbfile, params
+    ))
     print(sys.path)
 
 
