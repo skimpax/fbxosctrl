@@ -594,7 +594,7 @@ class FbxCalls(FbxObjList):
         self._log = ">>> get_phone_calls"
         # init object list
         if not empty:
-          self.init_list()
+            self.init_list()
 
 
 class FbxDhcpStaticLease(FbxObj):
@@ -717,7 +717,7 @@ class FbxDhcpStaticLeases(FbxObjList):
         self._uri = "/dhcp/static_lease/"
         self._log = ">>> get_static_leases"
         if not empty:
-          self.init_list()
+            self.init_list()
 
 
 class FbxGroup(FbxObj):
@@ -768,7 +768,7 @@ class FbxGroups(FbxObjList):
         self._uri = "/group/"
         self._log = ">>> get_groups"
         if not empty:
-          self.init_list()
+            self.init_list()
 
     def group_add(self, name):
         """Create new group."""
@@ -872,7 +872,7 @@ class FbxDhcpStaticLeasesX(FbxObjList):
         self._log = ">>> get_static_leases"
         # init object list
         if not empty:
-          self.init_list()
+            self.init_list()
 
     def init_list(self):
         if (self._ctrl is None) or ():
