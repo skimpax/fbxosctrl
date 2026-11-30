@@ -7,11 +7,12 @@
 
 import sys
 from datetime import datetime
+
 import requests
 
 try:
     from fbxosdb import FbxDbTable
-except:
+except ImportError:
     from fbxostools.fbxosdb import FbxDbTable
 
 
@@ -30,15 +31,15 @@ __status__ = "Production"
 g_log_enabled = False
 
 
-def log(what, end='\n', flush=False):
+def log(what, end="\n", flush=False):
     """Logger function"""
     global g_log_enabled
     if g_log_enabled:
-        print(what, end=end, flush=False)
+        print(what, end=end, flush=flush)
 
 
 def enable_log(is_enabled):
-    """Update log state"""
+    """Update log state."""
     global g_log_enabled
     g_log_enabled = is_enabled
 
@@ -235,7 +236,7 @@ class FbxObj:
             self._init_from_data()
 
     def init():
-        """Class specific initial processing"""
+        """Class specific initial processing."""
         pass
 
     def _set_property_by_id(self, uri, obj_id, data):
@@ -334,15 +335,15 @@ class FbxObjList:
         """Constructor"""
         try:
             from fbxosbase import FbxHttp
-        except:
+        except ImportError:
             from fbxostools.fbxosbase import FbxHttp
         self._list = []
-        self._json = u''
+        self._json = ""
         self._o_type = None
         self._ol_type = None
-        self._ctrl = empty
-        for ppty in [u'_table_name', u'_uri', u'_log']:
-            setattr(self, ppty, u'')
+        self._table_name = ""
+        self._uri = ""
+        self._log = ""
         if ctrl is not None:
             self._ctrl = ctrl
             self._conf = ctrl._conf
@@ -357,49 +358,43 @@ class FbxObjList:
         pass
 
     def init_list(self):
-        if (self._ctrl is None) or ():
+        if self._ctrl is None:
             return
         log(self._log)
-        uri = self._uri
-        resp = self._http.get(uri)
+        resp = self._http.get(self._uri)
 
-        if not resp.success:
-            return
-
-        fbxs = resp.result
-        if fbxs is None:
+        if not resp.success or resp.result is None:
             return
 
         self._json = resp.whole_content
 
-        for fbx in fbxs:
-            ofbx = self._o_type(self._ctrl, fbx, list=self)
+        for fbx in resp.result:
+            ofbx = self._o_type(self._ctrl, fbx, obj_list=self)
             ofbx._src = self._ctrl._conf.freebox_address
             self.append(ofbx)
 
-    def load_from_db(self, ctrl, O_type, table):
+    def load_from_db(self, ctrl, obj_type, table):
         try:
             from fbxosbase import FbxHttp
-        except:
+        except ImportError:
             from fbxostools.fbxosbase import FbxHttp
         log(self._log)
-        log(u'>>>> load_from_db')
-        print(u'>>>> load_from_db')
+        log(">>>> load_from_db")
+        print(">>>> load_from_db")
         if ctrl is not None:
             print("NOT NONE")
             self._ctrl = ctrl
             self._conf = ctrl._conf
             self._http = FbxHttp(self._conf)
-            self._o_type = O_type
+            self._o_type = obj_type
             self._ol_type = type(self)
         print("sql_select")
-        sql_select = table.sql_select
-        table_name = u'`%s`' % (table.table_name)
-        sql_select = sql_select.format(table_name)
+
+        sql_select = table.sql_select.format(f"`{table.table_name}`")
         rows = ctrl.conf._db.query_select(table, sql_select)
         for row in rows:
-            ofbx = self._o_type(self._ctrl, row, list=self)
-            ofbx._src = 'database'
+            ofbx = self._o_type(self._ctrl, row, obj_list=self)
+            ofbx._src = "database"
             self._list.append(ofbx)
         return len(rows)
 
@@ -409,23 +404,21 @@ class FbxObjList:
     def append(self, ofbx):
         self._list.append(ofbx)
 
-    def get_by_id(self, id):
+    def get_by_id(self, obj_id):
         for ofbx in self._list:
-            if getattr(ofbx, ofbx.id_name) == id:
+            if getattr(ofbx, ofbx.id_name) == obj_id:
                 return ofbx
         return None
 
     def get_by_attr(self, attr, value):
-        result = []
-        for ofbx in self._list:
-            if getattr(ofbx, attr) == value:
-                result.append(ofbx)
-        return result
+        return [
+            ofbx for ofbx in self._list if getattr(ofbx, attr) == value
+        ]
 
     def save_to_db(self):
         print("2.FbxObjList: save_to_db")
         for obx in self._list:
-            log('.', end='', flush=True)
+            log(".", end="", flush=True)
             obx.save_to_db()
 
     @property
@@ -453,44 +446,36 @@ class FbxObjList:
         return len(self._list)
 
     def __str__(self):
-        result = u''
-        first = True
-        for item in self._list:
-            if item is not None:
-                if first:
-                    first = False
-                    result += u'\t{}'.format(item)
-                else:
-                    result += u'\n\t{}'.format(item)
-        return result
+        items = [f"\t{item}" for item in self._list if item is not None]
+        return "\n".join(items)
 
 
 class FbxCall(FbxObj):
-    """Call object"""
+    """Call object."""
 
     def init(self):
-        """Class specific initial processing"""
-        self._table_name = u'call_log'
-        self._uri = table_defs[self.table_name][u'uri']
-        self._cols_def = table_defs[self.table_name][u'cols_def']
-        self._table = FbxDbTable(self._table_name, u'id', self._cols_def)
+        """Class specific initial processing."""
+        self._table_name = "call_log"
+        self._uri = table_defs[self.table_name]["uri"]
+        self._cols_def = table_defs[self.table_name]["cols_def"]
+        self._table = FbxDbTable(self._table_name, "id", self._cols_def)
         self._init_from_data()
         if self._ctrl is not None:
             self._freebox_address = self._ctrl._conf.freebox_address
         else:
-            self._freebox_address = u''
+            self._freebox_address = ""
 
     def _init_from_data(self):
         if self._data is not None:
             try:
-                self._timestamp = self._data.get('datetime')
-                self._duration = self._data.get('duration')
-                self._number = self._data.get('number')
-                self._name = self._data.get('name')
-                self._id = self._data.get('id')
-                self._new = self._data.get('new')
-                self._status = self._data.get('type')
-                self._contact_id = self._data.get('contact_id')
+                self._timestamp = self._data.get("datetime")
+                self._duration = self._data.get("duration")
+                self._number = self._data.get("number")
+                self._name = self._data.get("name")
+                self._id = self._data.get("id")
+                self._new = self._data.get("new")
+                self._status = self._data.get("type")
+                self._contact_id = self._data.get("contact_id")
             except AttributeError:
                 self._timestamp = self._data.timestamp
                 self._duration = self._data.duration
@@ -503,8 +488,7 @@ class FbxCall(FbxObj):
                 self._src = self._data.src
 
     def _set_new(self, value):
-        data = {'new': value}
-        self._set_property_by_id(self._uri, self._id, data)
+        self._set_property_by_id(self._uri, self._id, {"new": value})
 
     @property
     def timestamp(self):
@@ -541,22 +525,27 @@ class FbxCall(FbxObj):
 
     @property
     def strdate(self):
-        return datetime.fromtimestamp(
-                self._timestamp).strftime('%d-%m-%Y %H:%M:%S')
+        return datetime.fromtimestamp(self._timestamp).strftime(
+            "%d-%m-%Y %H:%M:%S"
+        )
 
     @property
     def sqldate(self):
-        return datetime.fromtimestamp(
-                self._timestamp).strftime('%Y-%m-%d %H:%M:%S')
+        return datetime.fromtimestamp(self._timestamp).strftime(
+            "%Y-%m-%d %H:%M:%S"
+        )
 
     @property
     def tag(self):
-        return '<' if self._status == 'outgoing'\
-               else '!' if self._status == 'missed' else '>'
+        if self._status == "outgoing":
+            return "<"
+        if self._status == "missed":
+            return "!"
+        return ">"
 
     @property
     def naming(self):
-        return self._name if self._number != self._name else ''
+        return self._name if self._number != self._name else ""
 
     @property
     def strdur(self):
@@ -565,7 +554,7 @@ class FbxCall(FbxObj):
 
     @property
     def strnew(self):
-        return 'N' if self._new else 'O'
+        return 'N' if self._new else "O"
 
     @property
     def contact_id(self):
