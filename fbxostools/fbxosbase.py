@@ -685,6 +685,7 @@ S27oDfFq04XSox7JM9HdTt2hLK96x1T7FpFrBTnALzb7vHv9MhXqAT90fPR/8A==
 
 class FreeboxOSCtrlBase:
     """Base class"""
+
     def __init__(self):
         """Constructor"""
         self._conf = FbxConfiguration(g_app_desc)
@@ -747,7 +748,7 @@ def main():
     from fbxosobj import FbxGroups, FbxGroup
     from fbxosobj import FbxDhcpStaticLeases, FbxDhcpStaticLease
     from fbxosobj import FbxDhcpStaticLeasesX, FbxDhcpDynamicLeasesX
-    from fbxosobj import FbxDhcpDynamicLeases, FbxDhcpDynamicLease
+    from fbxosobj import FbxDhcpDynamicLeases
     from fbxosobj import FbxPortForwardings, FbxPortForwarding
     from fbxosobj import table_defs
     from fbxosdb import FbxDbTable
@@ -755,28 +756,28 @@ def main():
     ctrl = FreeboxOSCtrlBase()
     ctrl.conf.conf_path = g_test_conf_path
     ctrl.conf.load(False)
-    # ctrl.conf.db_file = u'/home/alain/scripts/dev/fbxosctrl/test.db'
+    # ctrl.conf.db_file = '/home/alain/scripts/dev/fbxosctrl/test.db'
     print(ctrl.conf.db_file)
 
     def test_FbxCall():
         # FbxCall
         calls = FbxCalls(ctrl)
-        print(u'\nCalls from freebox:')
+        print('\nCalls from freebox:')
         for call in calls:
-            pass
             print(call)
-        print(u'\nSave calls into database:')
+        print('\nSave calls into database:')
         calls.save_to_db()
 
         calls = FbxCalls(ctrl, empty=True)
-        t_calls = FbxDbTable(u'call_log', u'id', table_defs[u'call_log'][u'cols_def'])
+        t_calls = FbxDbTable(
+            'call_log', 'id', table_defs['call_log']['cols_def']
+        )
         calls.load_from_db(ctrl, FbxCall, t_calls)
-        print(u'\nCalls from database:')
+        print('\nCalls from database:')
         for call in calls:
-            pass
             print(call)
 
-        print(u'\nCalls update test:')
+        print('\nCalls update test:')
 
         for call in calls:
             if call.new:
@@ -787,147 +788,138 @@ def main():
         call_new = calls.get_by_id(c_id)
         print(call_new, call_new.new)
         try:
-            assert call_new.new is False, u'Update call failed'
+            assert call_new.new is False, 'Update call failed'
         except AssertionError:
-            print(u'AssertionError: Update call failed')
+            print('AssertionError: Update call failed')
         call_new.new = True
         call_new = calls.get_by_id(c_id)
         print(call_new, call_new.new)
         try:
-            assert call_new.new is True, u'Update call failed'
+            assert call_new.new is True, 'Update call failed'
         except AssertionError:
-            print(u'AssertionError: Update call failed')
+            print('AssertionError: Update call failed')
 
     def test_FbxDhcpStaticLease():
         # FbxDhcpStaticLease
         static_leases = FbxDhcpStaticLeases(ctrl)
-        print(u'\nStatic leases from freebox:')
+        print('\nStatic leases from freebox:')
         for static_lease in static_leases:
-            pass
             print(static_lease)
-        print(u'\nSave static leases into database:')
+        print('\nSave static leases into database:')
         static_leases.save_to_db()
 
         static_leases = FbxDhcpStaticLeases(ctrl, empty=True)
-        t_static_leases = FbxDbTable(u'static_lease', u'mac', table_defs[u'static_lease'][u'cols_def'])
+        t_static_leases = FbxDbTable(
+            'static_lease', 'mac', table_defs['static_lease']['cols_def']
+        )
         static_leases.load_from_db(ctrl, FbxDhcpStaticLease, t_static_leases)
-        print(u'\nStatic leases from database:')
+        print('\nStatic leases from database:')
         for static_lease in static_leases:
-            pass
             print(static_lease)
         # FbxDhcpStaticLease (extended)
         dynamic_leases = FbxDhcpDynamicLeases(ctrl)
         static_leasesx = FbxDhcpStaticLeasesX(ctrl, dynamic_leases)
-        print(u'\nStatic leases from freebox (extended):')
+        print('\nStatic leases from freebox (extended):')
         for static_lease in static_leasesx:
-            pass
             print(static_lease)
 
     def test_FbxPortForwarding():
         # FbxPortForwarding
         port_forwardings = FbxPortForwardings(ctrl)
-        print(u'\nPort forwardings from freebox:')
+        print('\nPort forwardings from freebox:')
         for port_forwarding in port_forwardings:
             print(port_forwarding)
-        print(u'\nSave port forwardings into database:')
+        print('\nSave port forwardings into database:')
         port_forwardings.save_to_db()
         port_forwardings = FbxPortForwardings(ctrl, empty=True)
-        t_port_forwardings = FbxDbTable(u'fw_redir', u'id', table_defs[u'fw_redir'][u'cols_def'])
-        port_forwardings.load_from_db(ctrl, FbxPortForwarding, t_port_forwardings)
-        print(u'\nPort forwardings from database:')
+        t_port_forwardings = FbxDbTable(
+            'fw_redir', 'id', table_defs['fw_redir']['cols_def']
+        )
+        port_forwardings.load_from_db(
+            ctrl, FbxPortForwarding, t_port_forwardings
+        )
+        print('\nPort forwardings from database:')
         for port_forwarding in port_forwardings:
-            pass
             print(port_forwarding)
-        print(u'\nPortforwarding update test:')
-        #
-        # Todo : create a port forwarding for test
-        # {u"id":33,
-        # u"src_ip": "0.0.0.0",
-        # u"ip_proto": "tcp",
-        # u"wan_port_start": 993,
-        # u"wan_port_end": 1001,
-        # u"lan_port": 993,
-        # "lan_ip": "192.168.0.61",
-        # "hostname": "domoticz",
-        # "enabled": false,
-        # "comment": "Test1"
-        # }
-        #
+        print('\nPortforwarding update test:')
 
         for port_forwarding in port_forwardings:
-            if port_forwarding.comment[0:5] == u'Test1':
+            if port_forwarding.comment[0:5] == 'Test1':
                 print(port_forwarding)
                 break
         print(port_forwarding)
         comment = port_forwarding.comment
-        comment_new = comment + u'.'
+        comment_new = comment + '.'
         p_id = port_forwarding.id
         port_forwarding.comment = comment_new
-        print(port_forwarding, u'\n', port_forwarding.comment)
+        print(port_forwarding, '\n', port_forwarding.comment)
         port_forwarding_new = port_forwardings.get_by_id(p_id)
-        print(port_forwarding_new, u'\n', port_forwarding_new.comment)
+        print(port_forwarding_new, '\n', port_forwarding_new.comment)
         try:
-            assert port_forwarding_new.comment == comment_new, u'Update call failed'
+            assert port_forwarding_new.comment == comment_new, (
+                'Update call failed'
+            )
         except AssertionError:
-            print(u'AssertionError: Update call failed')
-        port_forwarding.comment = u'Test1'
+            print('AssertionError: Update call failed')
+        port_forwarding.comment = 'Test1'
 
     def test_FbxDhcpDynamicLease():
         # FbxDhcpDynamicLease
         dynamic_leases = FbxDhcpDynamicLeases(ctrl)
         static_leases = FbxDhcpStaticLeases(ctrl)
-        print(u'\nDynamic leases from freebox:')
+        print('\nDynamic leases from freebox:')
         for dynamic_lease in dynamic_leases:
             print(dynamic_lease)
-        print(u'\nSave dynamic leases into database:')
+        print('\nSave dynamic leases into database:')
         dynamic_leases.save_to_db()
 
         dynamic_leases = FbxDhcpDynamicLeases(ctrl, empty=True)
-        t_dynamic_leases = FbxDbTable(u'dynamic_lease', u'mac', table_defs[u'dynamic_lease'][u'cols_def'])
-        dynamic_leases.load_from_db(ctrl, FbxDhcpDynamicLease, t_dynamic_leases)
-        print(u'\nDynamic leases from database:')
+        t_dynamic_leases = FbxDbTable(
+            'dynamic_lease', 'mac', table_defs['dynamic_lease']['cols_def']
+        )
+        dynamic_leases.load_from_db(
+            ctrl, FbxDhcpDynamicLease, t_dynamic_leases
+        )
+        print('\nDynamic leases from database:')
         for dynamic_lease in dynamic_leases:
-            pass
             print(dynamic_lease)
 
-        print(u'\nDynamic leases from freebox (extended):')
+        print('\nDynamic leases from freebox (extended):')
         dynamic_leasesx = FbxDhcpDynamicLeasesX(ctrl, static_leases)
         for dynamic_lease in dynamic_leasesx:
             print(dynamic_lease)
 
     def test_FbxGroup():
         # FbxGroup
-        print(u'\nGroups from freebox:')
+        print('\nGroups from freebox:')
         groups = FbxGroups(ctrl)
         for group in groups:
-            pass
             print(group)
-        print(u'\nCreate group Test:')
+        print('\nCreate group Test:')
         groups.group_add('Test')
-        print(u'\nDelete group Test:')
+        print('\nDelete group Test:')
         for group in groups:
-            if group.name == u'Test':
+            if group.name == 'Test':
                 if groups.group_delete(group.id, group.name):
-                    print(u'{} deleted'.format(group))
+                    print('{} deleted'.format(group))
                 else:
-                    print(u'{} not deleted'.format(group))
-        print(u'\nSave groups into database:')
+                    print('{} not deleted'.format(group))
+        print('\nSave groups into database:')
         groups.save_to_db()
 
         groups = FbxGroups(ctrl, empty=True)
-        t_groups = FbxDbTable(u'group', u'id', table_defs[u'group'][u'cols_def'])
+        t_groups = FbxDbTable('group', 'id', table_defs['group']['cols_def'])
         groups.load_from_db(ctrl, FbxGroup, t_groups)
-        print(u'\nGroups from database:')
+        print('\nGroups from database:')
         for group in groups:
-            pass
             print(group)
 
     def test_FbxContact():
-        print(u'\nContacts from freebox:')
+        print('\nContacts from freebox:')
         contacts = FbxContacts(ctrl)
         for contact in contacts:
             print(contact)
-            if u'Hôtel' in contact.display_name:
+            if 'Hôtel' in contact.display_name:
                 to_add = True
                 for group in contact.groups:
                     if group.group_id == 134:
@@ -935,15 +927,18 @@ def main():
                 if to_add:
                     contact.add_to_group(134)
 
-        print(u'groups:\n{}'.format(contacts.groups))
-        print(u'\nSave contacts into database:')
+        print('groups:\n{}'.format(contacts.groups))
+        print('\nSave contacts into database:')
         contacts.save_to_db()
         contacts = FbxContacts(ctrl, empty=True)
-        t_contacts = FbxDbTable(u'contact', u'id', table_defs[u'contact'][u'cols_def'])
+        t_contacts = FbxDbTable(
+            'contact', 'id', table_defs['contact']['cols_def']
+        )
         contacts.load_from_db(ctrl, FbxContact, t_contacts)
-        print(u'\nContacts from database:')
+        print('\nContacts from database:')
         for contact in contacts:
             print(contact)
+
     # test_FbxCall()
     # test_FbxDhcpStaticLease()
     # test_FbxDhcpDynamicLease()
@@ -951,7 +946,7 @@ def main():
     # test_FbxGroup()
     test_FbxContact()
 
-    print(u'Seems to be ok')
+    print('Seems to be ok')
 
     return 0
 
