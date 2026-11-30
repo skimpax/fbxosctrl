@@ -740,7 +740,7 @@ class FbxServicePortForwarding(FbxService):
         print("START FbxServicePortForwarding::load_from_archive(svc)")
         print("load_from_archive: get forwardings")
         pfwds = FbxPortForwardings(svc._ctrl, empty=True)
-        print(f"load_from_archive: Freebox num_forwardings={ len(pfwds) }")
+        print(f"load_from_archive: Freebox num_forwardings={len(pfwds)}")
         print("load_from_archive: get DbTable forwardings")
         t_pfwds = FbxDbTable(u'fw_redir', u'id', table_defs[u'fw_redir'][u'cols_def'])
         print(f"load_from_archive: DbTable methods={dir(t_pfwds)}")
@@ -754,19 +754,19 @@ class FbxServicePortForwarding(FbxService):
 
     def load_yaml(self):
         self.delete_all_port_forwardings()
-        print(f"TODO: load_yaml()")
+        print(f"TODO: load_yaml")
         # return
         yaml_path = self._ctrl.conf.yaml_path
         print(f"TODO: load_yaml( {yaml_path} )")
-        with open( yaml_path, 'r') as file:
+        with open(yaml_path, 'r') as file:
             conf = yaml.safe_load(file)
         print(f'conf: {conf}')
-        if not 'ports' in conf:
+        if 'ports' not in conf:
             die("What no ports?")
 
         for entry in conf['ports']:
             print(f'entry: {entry}')
-            if not 'wan_port_end' in entry:
+            if 'wan_port_end' not in entry:
                 entry['wan_port_end'] = entry['wan_port_start']
             defaults = {
                 'enabled': True,
@@ -775,18 +775,19 @@ class FbxServicePortForwarding(FbxService):
                 'src_ip': '0.0.0.0',
             }
             for key in defaults:
-                if not key in entry: entry[key] = defaults[key]
+                if key not in entry:
+                    entry[key] = defaults[key]
             print(f'MODIFIED entry: {entry}')
 
             data = {u"enabled": entry['enabled'],
-                u"comment": entry['comment'],
-                u"lan_port": entry['lan_port'],
-                u"wan_port_end": entry['wan_port_end'],
-                u"wan_port_start": entry['wan_port_start'],
-                u"lan_ip": entry['lan_ip'],
-                u"ip_proto": entry['ip_proto'],
-                u"src_ip": entry['src_ip'],
-            }
+                    u"comment": entry['comment'],
+                    u"lan_port": entry['lan_port'],
+                    u"wan_port_end": entry['wan_port_end'],
+                    u"wan_port_start": entry['wan_port_start'],
+                    u"lan_ip": entry['lan_ip'],
+                    u"ip_proto": entry['ip_proto'],
+                    u"src_ip": entry['src_ip'],
+                    }
             print(u'Create', data)
             url = u'/fw/redir/'
             resp = self._http.post(url, data=data)
@@ -798,67 +799,68 @@ class FbxServicePortForwarding(FbxService):
     def delete_all_port_forwardings(self):
         """ TODO: Delete *all* port forwarding """
         print("TODO: Delete *all* port forwarding")
-        #return
+        # return
         if self._conf.resp_archive:     # If requested form archive file:
             self._pfwds = self.load_from_archive()
         else:                           # else from freebox:
             self._pfwds = FbxPortForwardings(self._ctrl)
 
-        num_pfwds=len(self._pfwds)
+        num_pfwds = len(self._pfwds)
         # if len(self._pfwds) == 0:
-            # print('No port forwardings')
-            # return 0
+        #     print('No port forwardings')
+        #     return 0
 
         print(f'Deleting ALL {num_pfwds} port forwardings')
         count = 0
         for pfwd in self._pfwds:
-            #if pfwd.enabled: continue
+            # if pfwd.enabled: continue
             count += 1
             # tcount += 1
             # pfwd to be displayed
-            #print(u'DELETE {}# {}'.format(count, pfwd))
+            # print(u'DELETE {}# {}'.format(count, pfwd))
             print(u'DELETE {}# {}'.format(pfwd.id, pfwd))
             # TODO: add a setter - with api call
             #       (compare with wifi: _set_wifi_radio_state(self, set_on): )
             #       see lines ~ 861 also ... for /fw/redir
-            #pfwd.enabled = True
-            #self.delete_port(pfwd, count)
-            #try:
-                #self.delete_port(pfwd, count)
-            #except Exception as exc:
-                #pass
+            # pfwd.enabled = True
+            # self.delete_port(pfwd, count)
+            # try:
+            #    self.delete_port(pfwd, count)
+            # except Exception as exc:
+            #    pass
             try:
                 self.delete_port(pfwd, pfwd.id)
             except Exception as exc:
                 pass
-            #delete(pfwd)
+            # delete(pfwd)
 
-        #self._pfwds = self.load_from_archive()
+        # self._pfwds = self.load_from_archive()
         if self._conf.resp_save:
             print("SAVING TO DB")
-            #pfwds = FbxPortForwardings(self._ctrl, empty=True)
-            #pfwds.save_to_db()
-            #pfwds = FbxPortForwardings(self._ctrl, empty=True)
-            #self._pfwds = pfwds
-            #for pfwd in self._pfwds: print(".")
-            #print("====")
-            #self._pfwds.__list=[]
-            #for pfwd in self._pfwds: print(".")
-            #self._pfwds.__init__(ctrl=self._ctrl)
-            ##self._pfwds = self._pfwds.__init__(ctrl=self._ctrl)
-            #print("----")
-            #for pfwd in self._pfwds: print(".")
-            #self._pfwds.__init()
-            #self._pfwds.init_list()
-            num_pfwds=len(self._pfwds)
+            # pfwds = FbxPortForwardings(self._ctrl, empty=True)
+            # pfwds.save_to_db()
+            # pfwds = FbxPortForwardings(self._ctrl, empty=True)
+            # self._pfwds = pfwds
+            # for pfwd in self._pfwds: print(".")
+            # print("====")
+            # self._pfwds.__list=[]
+            # for pfwd in self._pfwds: print(".")
+            # self._pfwds.__init__(ctrl=self._ctrl)
+            # #self._pfwds = self._pfwds.__init__(ctrl=self._ctrl)
+            # print("----")
+            # for pfwd in self._pfwds: print(".")
+            # self._pfwds.__init()
+            # self._pfwds.init_list()
+            num_pfwds = len(self._pfwds)
             print(f'Deleting ALL {num_pfwds} port forwardings')
             self._pfwds = FbxPortForwardings(self._ctrl)
-            num_pfwds=len(self._pfwds)
+            num_pfwds = len(self._pfwds)
             print(f'Deleting ALL {num_pfwds} port forwardings')
-            for pfwd in self._pfwds: print(".")
+            for pfwd in self._pfwds:
+                print(".")
             self._pfwds.save_to_db()
-        #print(type( self._pfwds ))
-        #print(dir( self._pfwds ))
+        # print(type( self._pfwds ))
+        # print(dir( self._pfwds ))
 
         pass
 
@@ -882,7 +884,7 @@ class FbxServicePortForwarding(FbxService):
             # TODO: add a setter - with api call
             #       (compare with wifi: _set_wifi_radio_state(self, set_on): )
             #       see lines ~ 861 also ... for /fw/redir
-            #pfwd.enabled = True
+            # pfwd.enabled = True
             self.enable_port(pfwd, count)
 
         if self._conf.resp_save:
@@ -890,14 +892,14 @@ class FbxServicePortForwarding(FbxService):
         pass
 
     def enable_all_port_forwardings(self):
-        """ TODO: Enable *all* port forwarding """
+        """TODO: Enable *all* port forwarding"""
         print("TODO: Enable *all* port forwarding")
         self._pfwds = self.load_from_archive()
         if len(self._pfwds) == 0:
             print('No port forwardings')
             return 0
 
-        #HERE:
+        # HERE:
         print(u'Enabling port forwardings')
         count = 0
         for pfwd in self._pfwds:
@@ -910,23 +912,23 @@ class FbxServicePortForwarding(FbxService):
             # TODO: add a setter - with api call
             #       (compare with wifi: _set_wifi_radio_state(self, set_on): )
             #       see lines ~ 861 also ... for /fw/redir
-            #pfwd.enabled = True
+            # pfwd.enabled = True
             self.enable_port(pfwd, count)
 
         if self._conf.resp_save:
             self._pfwds.save_to_db()
         pass
 
-    #HERE:
+    # HERE:
     def delete_port(self, pwd, count):
-        #data = {u"enabled": False}
-        #print(f'DELETE { url }: { data }')
+        # data = {u"enabled": False}
+        # print(f'DELETE { url }: { data }')
         url = f'/fw/redir/{count}'
         print(f'DELETE {url}')
-        #resp = self._http.delete(url, data=data)
+        # resp = self._http.delete(url, data=data)
         resp = self._http.delete(url)
-        ## print(f'POST { url }: { data }')
-        ## resp = self._http.postt(url, data=data)
+        # # print(f'POST { url }: { data }')
+        # # resp = self._http.postt(url, data=data)
         # resp = self._http.put(uri, data=data, timeout=timeout)
         if not resp.success:
             raise FbxException('Request failure: {}'.format(resp))
@@ -937,37 +939,37 @@ class FbxServicePortForwarding(FbxService):
         url = f'/fw/redir/{count}'
         print(f'PUT {url}: {data}')
         resp = self._http.put(url, data=data)
-        ## print(f'POST { url }: { data }')
-        ## resp = self._http.postt(url, data=data)
-        #resp = self._http.put(uri, data=data, timeout=timeout)
+        # # print(f'POST { url }: { data }')
+        # # resp = self._http.postt(url, data=data)
+        # resp = self._http.put(uri, data=data, timeout=timeout)
         if not resp.success:
             raise FbxException('Request failure: {}'.format(resp))
         return 0
 
     def enable_port(self, pwd, count):
-        #data = {u"enabled": u"True"}
+        # data = {u"enabled": u"True"}
         # INTERNAL ERROR: data = {u"enabled": u"true"}
         # INTERNAL ERROR: data = {u"enabled": u"True"}
         # INTERNAL ERROR: data = {u"enabled": "True"}
         # INTERNAL ERROR: data = {u"enabled": "true"}
         # RULE-EXISTS ERROR: data = {u"enabled": True}
         # SUCCESS On False !!  data = {u"enabled": False} - also renumbers rule !!
-        #data = {u"enabled": False}
+        # data = {u"enabled": False}
         data = {u"enabled": True}
-        #url = uf'/fw/redir/{count}'
+        # url = uf'/fw/redir/{count}'
         url = f'/fw/redir/{count}'
-        #url = u'/fw/redir/1'
+        # url = u'/fw/redir/1'
         print(f'PUT {url}: {data}')
         resp = self._http.put(url, data=data)
-        ## print(f'POST { url }: { data }')
-        ## resp = self._http.postt(url, data=data)
-        #resp = self._http.put(uri, data=data, timeout=timeout)
+        # # print(f'POST { url }: { data }')
+        # # resp = self._http.postt(url, data=data)
+        # resp = self._http.put(uri, data=data, timeout=timeout)
         if not resp.success:
             raise FbxException('Request failure: {}'.format(resp))
         return 0
 
     def add_port_forwardings(self):
-        """ TODO: Add specific port forwarding """
+        """TODO: Add specific port forwarding"""
         print("TODO: Add specific port forwarding")
         self._pfwds = self.load_from_archive()
         if len(self._pfwds) == 0:
@@ -978,7 +980,7 @@ class FbxServicePortForwarding(FbxService):
         pass
 
     def delete_port_forwardings(self):
-        """ TODO: Delete specific port forwarding """
+        """TODO: Delete specific port forwarding"""
         print("TODO: Delete specific port forwarding")
         if len(self._pfwds) == 0:
             print('No port forwardings')
@@ -988,7 +990,7 @@ class FbxServicePortForwarding(FbxService):
         pass
 
     def disable_port_forwardings(self):
-        """ TODO: Disable specific port forwarding """
+        """TODO: Disable specific port forwarding"""
         print("TODO: Disable specific port forwarding")
         if len(self._pfwds) == 0:
             print('No port forwardings')
@@ -998,7 +1000,7 @@ class FbxServicePortForwarding(FbxService):
         pass
 
     def enable_port_forwardings(self):
-        """ TODO: Enable specific port forwarding """
+        """TODO: Enable specific port forwarding"""
         print("TODO: Enable specific port forwarding")
         if len(self._pfwds) == 0:
             print('No port forwardings')
@@ -1008,25 +1010,25 @@ class FbxServicePortForwarding(FbxService):
         pass
 
     def get_port_forwardings(self):
-        """ List the port forwarding on going"""
+        """List the port forwarding on going"""
 
         print("START get_port_forwardings(self)")
-        #self._pfwds = self.load_from_archive()
-        #sys.exit(1)
+        # self._pfwds = self.load_from_archive()
+        # sys.exit(1)
         if self._conf.resp_archive:     # If requested form archive file:
             # Will merge loaded values with freebox values (from where?)
-            #print(f'num_pfwds={num_pfwds}')
+            # print(f'num_pfwds={num_pfwds}')
             print("get_port_forwardings(self): self._conf.resp_archive")
             self._pfwds = self.load_from_archive()
-            num_pfwds=len(self._pfwds)
+            num_pfwds = len(self._pfwds)
             print(f'FROM archive: num_pfwds={num_pfwds}')
         else:                           # else from freebox:
-            #print(f'XX num_pfwds={num_pfwds}')
+            # print(f'XX num_pfwds={num_pfwds}')
             self._pfwds = FbxPortForwardings(self._ctrl)
-            num_pfwds=len(self._pfwds)
+            num_pfwds = len(self._pfwds)
             print(f'FROM Freebox: num_pfwds={num_pfwds}')
 
-        num_pfwds=len(self._pfwds)
+        num_pfwds = len(self._pfwds)
         if num_pfwds == 0:
             print('No port forwardings')
             return 0
@@ -1035,20 +1037,20 @@ class FbxServicePortForwarding(FbxService):
             print(f'{len(self._pfwds)} port forwardings')
         if self._conf.resp_restore:
             print("get_port_forwardings(self): self._conf.resp_restore")
-            #die(u'\nMissing port forwardings')
+            # die(u'\nMissing port forwardings')
             print("get_port_fwd/restore: calling load_from_archive(self)")
             self._pfwds_arc = load_from_archive(self)
             # look for missing port forwardings
             print(u'\nMissing port forwardings')
-            #print(f'{ len(self._pfwds) } port forwardings')
+            # print(f'{ len(self._pfwds) } port forwardings')
             for pwd_arc in self._pfwds_arc:
                 print(f'pwd_arc:{pwd_arc}\n')
                 pwd_fbx = self._pfwds.get_by_id(pwd_arc.id)
                 print(f'pwd_fbx:{pwd_fbx}\n')
                 if pwd_fbx is None:
                     print(pwd_arc)
-                    #if fbx_question_yn(u'Restore'):
-                    #if True:
+                    # if fbx_question_yn(u'Restore'):
+                    # if True:
                     if pwd_arc.wan_port_start > 32000:
                         data = {u"enabled": pwd_arc.enabled,
                                 u"comment": pwd_arc.comment,
@@ -1067,8 +1069,8 @@ class FbxServicePortForwarding(FbxService):
 
             return 0
 
-        #if self._conf.resp_as_json is False:
-            #print('{} port forwardings'.format(len(self._pfwds)))
+        # if self._conf.resp_as_json is False:
+        #     print('{} port forwardings'.format(len(self._pfwds)))
 
         if self._conf.resp_save:
             print("get_port_forwardings(self): self._conf.resp_save")
@@ -1081,8 +1083,8 @@ class FbxServicePortForwarding(FbxService):
         tcount = 0
 
         log(">>> get_enabled_port_forwarding")
-        #num_enable_pfwds = len( self._pfwds )
-        #print(f'Enabled { num_enable_pfwds } port forwardings')
+        # num_enable_pfwds = len( self._pfwds )
+        # print(f'Enabled { num_enable_pfwds } port forwardings')
         print(f'Enabled port forwardings')
         count = 0
         for pfwd in self._pfwds:
@@ -1094,8 +1096,8 @@ class FbxServicePortForwarding(FbxService):
             print(u'- {}# {}'.format(count, pfwd))
 
         log(">>> get_disabled_port_forwarding")
-        #num_disable_pfwds = len( self._pfwds )
-        #print(f'Disabled { num_disable_pfwds } port forwardings')
+        # num_disable_pfwds = len( self._pfwds )
+        # print(f'Disabled { num_disable_pfwds } port forwardings')
         print(f'Disabled port forwardings')
         count = 0
         for pfwd in self._pfwds:
@@ -1116,7 +1118,7 @@ class FbxServiceContact(FbxService):
         pass
 
     def get_contacts(self):
-        """ List the port forwarding on going"""
+        """List the port forwarding on going"""
 
         def load_from_archive(svc):
             contacts = FbxContacts(svc._ctrl, empty=True)
@@ -1243,17 +1245,17 @@ class FbxServiceCall(FbxService):
         pass
 
     def get_new_calls_list(self):
-        """ List new calls """
+        """List new calls"""
         log(">>> get_new_calls_list")
         return self._get_calls_list(True)
 
     def get_all_calls_list(self):
-        """ List all the calls """
+        """List all the calls"""
         log(">>> get_all_calls_list")
         return self._get_calls_list(False)
 
     def _get_calls_list(self, new_only):
-        """ List all the calls """
+        """List all the calls"""
 
         if self._conf.resp_archive:
             self._calls = FbxCalls(self._ctrl, empty=True)
@@ -1288,7 +1290,7 @@ class FbxServiceCall(FbxService):
         return count > 0
 
     def mark_calls_as_read(self):
-        """ Mark all the calls as read """
+        """Mark all the calls as read"""
         log(">>> mark_calls_as_read")
 
         uri = '/call/log/mark_all_as_read/'
@@ -1309,7 +1311,7 @@ class FbxServiceDownload(FbxService):
     """Download domain"""
 
     def get_downloads_list(self):
-        """ List downloads """
+        """List downloads"""
         uri = '/downloads/'
         resp = self._http.get(uri)
 
@@ -1423,7 +1425,7 @@ class FreeboxOSCtrl:
 
 
 class FreeboxOSCli:
-    """ Command line (cli) interpreter and dispatch commands to controller """
+    """Command line (cli) interpreter and dispatch commands to controller"""
 
     def __init__(self, controller):
         """ Constructor """
@@ -1708,21 +1710,21 @@ class FreeboxOSCli:
         del argsdict['conf_path']
 
         yaml_path_list = argsdict.get('load_yaml')
-        #if len(yaml_path_list) != 0:
+        # if len(yaml_path_list) != 0:
         if yaml_path_list:
             yaml_path = yaml_path_list[0]
             if yaml_path != '':
                 if not os.path.isfile(yaml_path):
                     print('yaml file does not exist: {}'.format(yaml_path))
                     sys.exit(1)
-                #self._ctrl.conf.load_yaml = True
+                # self._ctrl.conf.load_yaml = True
                 print(f'yaml_path={yaml_path}')
                 self._ctrl.conf.yaml_path = yaml_path
 
         return argsdict
 
     def dispatch(self, args):
-        """ Call controller action """
+        """Call controller action"""
         print(f'dispatch(self, {args}')
         for cmd in args:
             # retrieve callback associated to cmd and execute it, if not found
@@ -1763,4 +1765,3 @@ if __name__ == '__main__':
 
     sys.exit(rc)
     """
-
