@@ -28,7 +28,7 @@ def test_api_address_major_version():
     }
     assert (
         conf.api_address("login")
-        == "https://freebox.fr"
+        == "https://mafreebox.freebox.fr:443/api/v16/login"
     )
 
     conf._addr_params["api_version"] = "8.0"
