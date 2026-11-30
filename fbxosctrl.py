@@ -58,7 +58,7 @@ g_app_desc = {
 
 
 class FbxService:
-    """"Service base class"""
+    """Service base class"""
 
     def __init__(self, http, conf, ctrl=None):
         """Constructor"""
@@ -66,7 +66,7 @@ class FbxService:
         self._http = http
         self._conf = conf
         self._cols_def = {}
-        self._db_table_name = u''
+        self._db_table_name = ""
         self.init()
 
     def init(self):
@@ -74,7 +74,7 @@ class FbxService:
 
 
 class FbxServiceAuth(FbxService):
-    """"Authentication domain"""
+    """Authentication domain"""
 
     def __init__(self, http, conf):
         """Constructor"""
@@ -105,7 +105,7 @@ class FbxServiceAuth(FbxService):
         log(">>> get_registration_status_diagnostic")
         status = self.get_registration_status()
         track_id = self._conf.reg_params.get('track_id')
-        if 'granted' == status:
+        if status == 'granted':
             print(
                 'This app is already granted on Freebox Server' +
                 ' (track_id={}).'.format(track_id) + ' You can now dialog with it.')
@@ -138,7 +138,7 @@ LCD screen. This command shall be executed only once. """
         register = True
         if self._conf.has_registration_params():
             status = self.get_registration_status_diagnostic()
-            if 'granted' == status:
+            if status == 'granted':
                 register = False
 
         if register:
@@ -157,10 +157,10 @@ LCD screen. This command shall be executed only once. """
                 print(
                     'Now you have to accept this app on your Freebox server:' +
                     ' take a look on its LCD screen.')
-                print(input('Press Enter key once you have accepted on LCD screen: '))
+                input("Press Enter key once you have accepted on LCD screen: ")
                 # check new status (it seems to be mandatory to reach in 'granted' state)
                 status = self.get_registration_status_diagnostic()
-                print('{}'.format('OK' if 'granted' == status else 'NOK'))
+                print('{}'.format('OK' if status == 'granted' else 'NOK'))
             else:
                 print('NOK')
 
@@ -215,26 +215,31 @@ class FbxServiceConnection(FbxService):
         if self._conf.resp_as_json:
             return resp.whole_content
 
-        print('Ethernet info:')
-        print(' - Info:')
-        print('   - IPv4:   {}'.format(resp.result['ipv4']))
-        print('   - IPv6:   {}'.format(resp.result['ipv6']))
-        print('   - Media:  {}'.format(resp.result['media']))
-        print('   - State:  {}'.format(resp.result['state']))
-        print(' - Down:')
+        res = resp.result
+        print("Ethernet info:")
+        print(" - Info:")
+        print(f"   - IPv4:   {res['ipv4']}")
+        print(f"   - IPv6:   {res['ipv6']}")
+        print(f"   - Media:  {res['media']}")
+        print(f"   - State:  {res['state']}")
+        print(" - Down:")
         print(
-            '   - Bandwidth:     {}'
-            .format(FbxServiceConnection.rate_to_human_readable(resp.result['bandwidth_down'])))
+            f"   - Bandwidth:     "
+            f"{self.rate_to_human_readable(res['bandwidth_down'])}"
+        )
         print(
-            '   - Current rate:  {}'
-            .format(FbxServiceConnection.rate_to_human_readable(resp.result['rate_down'])))
-        print(' - Up:')
+            f"   - Current rate:  "
+            f"{self.rate_to_human_readable(res['rate_down'])}"
+        )
+        print(" - Up:")
         print(
-            '   - Bandwidth:     {}'
-            .format(FbxServiceConnection.rate_to_human_readable(resp.result['bandwidth_up'])))
+            f"   - Bandwidth:     "
+            f"{self.rate_to_human_readable(res['bandwidth_up'])}"
+        )
         print(
-            '   - Current rate:  {}'
-            .format(FbxServiceConnection.rate_to_human_readable(resp.result['rate_up'])))
+            f"   - Current rate:  "
+            f"{self.rate_to_human_readable(res['rate_up'])}"
+        )
         return True
 
     def get_line_media_info(self):
@@ -255,24 +260,28 @@ class FbxServiceConnection(FbxService):
         if self._conf.resp_as_json:
             return resp.whole_content
 
-        print('xDSL info:')
-        print(' - Status:')
-        for k, v in resp.result['status'].items():
-            print('   - {:13} {}'.format(k+':', v))
-        down = resp.result['down']
-        print(' - Down:')
+        print("xDSL info:")
+        print(" - Status:")
+        for k, v in resp.result["status"].items():
+            print(f"   - {k + ':':13} {v}")
+
+        down = resp.result["down"]
+        print(" - Down:")
         print(
-            '   - Max Rate:     {}'
-            .format(FbxServiceConnection.rate_to_human_readable(down['rate']*1000)))
-        print('   - Attenuation:  {} dB'.format(down['attn_10']/10))
-        print('   - Noise magin:  {} dB'.format(down['snr_10']/10))
-        up = resp.result['up']
-        print(' - Up:')
+            f"   - Max Rate:     "
+            f"{self.rate_to_human_readable(down['rate'] * 1000)}"
+        )
+        print(f"   - Attenuation:  {down['attn_10'] / 10} dB")
+        print(f"   - Noise margin: {down['snr_10'] / 10} dB")
+
+        up = resp.result["up"]
+        print(" - Up:")
         print(
-            '   - Max Rate:     {}'
-            .format(FbxServiceConnection.rate_to_human_readable(up['rate']*1000)))
-        print('   - Attenuation:  {} dB'.format(up['attn_10']/10))
-        print('   - Noise magin:  {} dB'.format(up['snr_10']/10))
+            f"   - Max Rate:     "
+            f"{self.rate_to_human_readable(up['rate'] * 1000)}"
+        )
+        print(f"   - Attenuation:  {up['attn_10'] / 10} dB")
+        print(f"   - Noise margin: {up['snr_10'] / 10} dB")
         return True
 
     def _get_ftth_info(self):
@@ -283,23 +292,23 @@ class FbxServiceConnection(FbxService):
         if self._conf.resp_as_json:
             return resp.whole_content
 
-        print('FTTH info:')
-        print(' - SPF Module:')
-        print('   - Model:     {}'.format(resp.result['sfp_model']))
-        print('   - Vendor     {}'.format(resp.result['sfp_vendor']))
-        print('   - Serial:    {}'.format(resp.result['sfp_serial']))
-        print(' - Status:')
-        print('   - Signal:    {}'.format(resp.result['sfp_has_signal']))
-        print('   - Alim:      {}'.format(resp.result['sfp_alim_ok']))
-        print('   - Power rep.:{}'.format(resp.result['sfp_has_power_report']))
-        if resp.result['link'] is not True:
-            print('   - Link:      {}'.format(resp.result['link']))
-        else:
-            if 'sfp_pwr_tx' in resp.result.keys():
-                print(' - Link:')
-                print(resp.result)
-                print('   - Tx:  {} dB'.format(resp.result['sfp_pwr_tx']/100))
-                print('   - Rx:  {} dB'.format(resp.result['sfp_pwr_rx']/100))
+        res = resp.result
+        print("FTTH info:")
+        print(" - SFP Module:")
+        print(f"   - Model:     {res['sfp_model']}")
+        print(f"   - Vendor:    {res['sfp_vendor']}")
+        print(f"   - Serial:    {res['sfp_serial']}")
+        print(" - Status:")
+        print(f"   - Signal:    {res['sfp_has_signal']}")
+        print(f"   - Alim:      {res['sfp_alim_ok']}")
+        print(f"   - Power rep.:{res['sfp_has_power_report']}")
+
+        if res["link"] is not True:
+            print(f"   - Link:      {res['link']}")
+        elif "sfp_pwr_tx" in res:
+            print(" - Link:")
+            print(f"   - Tx:  {res['sfp_pwr_tx'] / 100} dB")
+            print(f"   - Rx:  {res['sfp_pwr_rx'] / 100} dB")
 
         ''' /* TODO: TEST if needed
         print('Server info:')
@@ -1364,7 +1373,7 @@ class FbxServiceDownload(FbxService):
 
 
 class FreeboxOSCtrl:
-    """"""
+    """FreeboxOSCtrl"""
     def __init__(self):
         """Constructor"""
         self._conf = FbxConfiguration(g_app_desc)
