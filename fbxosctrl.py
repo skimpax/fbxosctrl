@@ -743,10 +743,10 @@ class FbxServicePortForwarding(FbxService):
         print(f"load_from_archive: Freebox num_forwardings={ len(pfwds) }")
         print("load_from_archive: get DbTable forwardings")
         t_pfwds = FbxDbTable(u'fw_redir', u'id', table_defs[u'fw_redir'][u'cols_def'])
-        print(f"load_from_archive: DbTable methods={ dir(t_pfwds) }")
-        print(f"load_from_archive: DbTable primary_keys={ t_pfwds.primary_keys() }")
-        print(f"load_from_archive: DbTable table_name={ t_pfwds.table_name }")
-        print(f"load_from_archive: DbTable num_forwardings={ t_pfwds }")
+        print(f"load_from_archive: DbTable methods={dir(t_pfwds)}")
+        print(f"load_from_archive: DbTable primary_keys={t_pfwds.primary_keys()}")
+        print(f"load_from_archive: DbTable table_name={t_pfwds.table_name}")
+        print(f"load_from_archive: DbTable num_forwardings={t_pfwds}")
         print("load_from_archive: get load_from_db(...)")
         pfwds.load_from_db(svc._ctrl, FbxPortForwarding, t_pfwds)
         print("DONE load_from_archive(...)")
@@ -755,17 +755,17 @@ class FbxServicePortForwarding(FbxService):
     def load_yaml(self):
         self.delete_all_port_forwardings()
         print(f"TODO: load_yaml()")
-        #return
+        # return
         yaml_path = self._ctrl.conf.yaml_path
         print(f"TODO: load_yaml( {yaml_path} )")
         with open( yaml_path, 'r') as file:
             conf = yaml.safe_load(file)
-        print(f'conf: { conf }')
+        print(f'conf: {conf}')
         if not 'ports' in conf:
             die("What no ports?")
 
         for entry in conf['ports']:
-            print(f'entry: { entry }')
+            print(f'entry: {entry}')
             if not 'wan_port_end' in entry:
                 entry['wan_port_end'] = entry['wan_port_start']
             defaults = {
@@ -776,7 +776,7 @@ class FbxServicePortForwarding(FbxService):
             }
             for key in defaults:
                 if not key in entry: entry[key] = defaults[key]
-            print(f'MODIFIED entry: { entry }')
+            print(f'MODIFIED entry: {entry}')
 
             data = {u"enabled": entry['enabled'],
                 u"comment": entry['comment'],
@@ -922,12 +922,12 @@ class FbxServicePortForwarding(FbxService):
         #data = {u"enabled": False}
         #print(f'DELETE { url }: { data }')
         url = f'/fw/redir/{count}'
-        print(f'DELETE { url }')
+        print(f'DELETE {url}')
         #resp = self._http.delete(url, data=data)
         resp = self._http.delete(url)
         ## print(f'POST { url }: { data }')
         ## resp = self._http.postt(url, data=data)
-        #resp = self._http.put(uri, data=data, timeout=timeout)
+        # resp = self._http.put(uri, data=data, timeout=timeout)
         if not resp.success:
             raise FbxException('Request failure: {}'.format(resp))
         return 0
@@ -935,7 +935,7 @@ class FbxServicePortForwarding(FbxService):
     def disable_port(self, pwd, count):
         data = {u"enabled": False}
         url = f'/fw/redir/{count}'
-        print(f'PUT { url }: { data }')
+        print(f'PUT {url}: {data}')
         resp = self._http.put(url, data=data)
         ## print(f'POST { url }: { data }')
         ## resp = self._http.postt(url, data=data)
@@ -957,7 +957,7 @@ class FbxServicePortForwarding(FbxService):
         #url = uf'/fw/redir/{count}'
         url = f'/fw/redir/{count}'
         #url = u'/fw/redir/1'
-        print(f'PUT { url }: { data }')
+        print(f'PUT {url}: {data}')
         resp = self._http.put(url, data=data)
         ## print(f'POST { url }: { data }')
         ## resp = self._http.postt(url, data=data)
@@ -1032,7 +1032,7 @@ class FbxServicePortForwarding(FbxService):
             return 0
 
         if self._conf.resp_as_json is False:
-            print(f'{ len(self._pfwds) } port forwardings')
+            print(f'{len(self._pfwds)} port forwardings')
         if self._conf.resp_restore:
             print("get_port_forwardings(self): self._conf.resp_restore")
             #die(u'\nMissing port forwardings')
@@ -1730,7 +1730,7 @@ class FreeboxOSCli:
             # Only invoke handler if args[cmd] != None: (avoid load_yaml None):
             if args[cmd]:
                 print(f"Calling handler for cmd='{cmd}'")
-                print(f"handler={ self._cmd_handlers.get(cmd) }")
+                print(f"handler={self._cmd_handlers.get(cmd)}")
                 return self._cmd_handlers.get(cmd, self._parser.print_help)()
 
 
