@@ -32,4 +32,4 @@ jobs:
 
       - name: Exécuter les tests unitaires avec pytest
         run: |
-          pytest -v
+          python -m pytest -v
