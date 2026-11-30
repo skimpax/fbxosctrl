@@ -1004,7 +1004,8 @@ class FbxPortForwardings(FbxObjList):
             print(f"uri=<{uri}>")
             print(f"DELETE[{pfwd.id}, {pfwd.id_name}]")
             # resp = self._http.delete(uri, data=payload)
-            resp = self._http.delete(uri)
+            # resp = self._http.delete(uri)
+
 
 class FbxDhcpDynamicLease(FbxObj):
     """Call object."""
