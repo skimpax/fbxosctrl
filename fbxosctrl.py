@@ -58,7 +58,7 @@ g_app_desc = {
 
 
 class FbxService:
-    """Service base class"""
+    """Service base class."""
 
     def __init__(self, http, conf, ctrl=None):
         """Constructor"""
@@ -74,7 +74,7 @@ class FbxService:
 
 
 class FbxServiceAuth(FbxService):
-    """Authentication domain"""
+    """Authentication domain."""
 
     def __init__(self, http, conf):
         """Constructor"""
@@ -170,7 +170,7 @@ class FbxServiceAuth(FbxService):
 
 
 class FbxServiceSystem(FbxService):
-    """System domain"""
+    """System domain."""
 
     def reboot(self):
         """ Reboot the freebox server now! """
@@ -200,7 +200,7 @@ class FbxServiceSystem(FbxService):
 
 
 class FbxServiceConnection(FbxService):
-    """Connection domain"""
+    """Connection domain."""
 
     @staticmethod
     def rate_to_human_readable(bps):
@@ -328,7 +328,7 @@ class FbxServiceConnection(FbxService):
 
 
 class FbxServiceStorage(FbxService):
-    """Storage domain"""
+    """Storage domain."""
 
     def get_connected_drives(self):
         """Retrieve the spining state for drives"""
@@ -392,7 +392,7 @@ class FbxServiceStorage(FbxService):
 
 
 class FbxServiceWifi(FbxService):
-    """Wifi domain"""
+    """Wifi domain."""
 
     def get_wifi_config(self):
         """Get the current wifi config"""
@@ -490,7 +490,7 @@ class FbxServiceWifi(FbxService):
 
 
 class FbxServiceDhcp(FbxService):
-    """DHCP domain"""
+    """DHCP domain."""
 
     def init(self):
         pass
@@ -745,7 +745,7 @@ class FbxServiceDhcp(FbxService):
 
 
 class FbxServicePortForwarding(FbxService):
-    """Port Forwarding"""
+    """Port Forwarding."""
 
     def init(self):
         pass
@@ -1126,7 +1126,7 @@ class FbxServicePortForwarding(FbxService):
 
 
 class FbxServiceContact(FbxService):
-    """Contact"""
+    """Contact."""
 
     def init(self):
         pass
@@ -1253,7 +1253,7 @@ class FbxServiceContact(FbxService):
 
 
 class FbxServiceCall(FbxService):
-    """Call domain"""
+    """Call domain."""
 
     def init(self):
         pass
@@ -1322,7 +1322,7 @@ class FbxServiceCall(FbxService):
 
 
 class FbxServiceDownload(FbxService):
-    """Download domain"""
+    """Download domain."""
 
     def get_downloads_list(self):
         """List downloads"""
@@ -1377,7 +1377,7 @@ class FbxServiceDownload(FbxService):
 
 
 class FreeboxOSCtrl:
-    """FreeboxOSCtrl"""
+    """FreeboxOSCtrl."""
     def __init__(self):
         """Constructor"""
         self._conf = FbxConfiguration(g_app_desc)
@@ -1439,7 +1439,7 @@ class FreeboxOSCtrl:
 
 
 class FreeboxOSCli:
-    """Command line (cli) interpreter and dispatch commands to controller"""
+    """Command line (cli) interpreter and dispatch commands to controller."""
 
     def __init__(self, controller):
         """ Constructor """
