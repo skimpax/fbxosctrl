@@ -507,7 +507,7 @@ class FbxHttp:
         url = self._conf.api_address(uri)
         jdata = json.dumps(data)
         log('POST url: {} data: {}'.format(url, jdata))
-        print('xxPOST url: {} data: {}'.format(url, jdata))
+        # print('xxPOST url: {} data: {}'.format(url, jdata))
 
         r = requests.post(
             url,
