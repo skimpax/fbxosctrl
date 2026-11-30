@@ -7,6 +7,8 @@
 
 import sys
 from datetime import datetime
+import csv
+import io
 
 import requests
 
@@ -441,6 +443,21 @@ class FbxObjList:
     @property
     def json(self):
         return self._json
+
+    def to_csv(self, delimiter=';'):
+        """Export object list as CSV string."""
+        if not self._list:
+            return ""
+        output = io.StringIO()
+        cols = list(table_defs[self._table_name]['cols_def'].keys())
+        writer = csv.DictWriter(
+            output, fieldnames=cols, delimiter=delimiter
+        )
+        writer.writeheader()
+        for item in self._list:
+            row = {col: getattr(item, col, '') for col in cols}
+            writer.writerow(row)
+        return output.getvalue().rstrip('\r\n')
 
     def __len__(self):
         return len(self._list)
