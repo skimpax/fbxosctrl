@@ -888,33 +888,6 @@ def main():
         dynamic_leasesx = FbxDhcpDynamicLeasesX(ctrl, static_leases)
         for dynamic_lease in dynamic_leasesx:
             print(dynamic_lease)
-
-    def test_FbxGroup():
-        # FbxGroup
-        print(u'\nGroups from freebox:')
-        groups = FbxGroups(ctrl)
-        for group in groups:
-            pass
-            print(group)
-        print(u'\nCreate group Test:')
-        groups.group_add('Test')
-        print(u'\nDelete group Test:')
-        for group in groups:
-            if group.name == u'Test':
-                if groups.group_delete(group.id, group.name):
-                    print(u'{} deleted'.format(group))
-                else:
-                    print(u'{} not deleted'.format(group))
-        print(u'\nSave groups into database:')
-        groups.save_to_db()
-
-        groups = FbxGroups(ctrl, empty=True)
-        t_groups = FbxDbTable(u'group', u'id', table_defs[u'group'][u'cols_def'])
-        groups.load_from_db(ctrl, FbxGroup, t_groups)
-        print(u'\nGroups from database:')
-        for group in groups:
-            pass
-            print(group)
     
     def test_FbxGroup():
         # FbxGroup
