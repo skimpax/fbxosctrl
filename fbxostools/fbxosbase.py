@@ -291,7 +291,7 @@ class FbxConfiguration:
         if os.path.exists(self._addr_file):
             with open(self._addr_file) as infile:
                 self._addr_params = json.load(infile)
-                print(f"[file] api_version={self._addr_params['api_version']} ")
+                log(f"[file] api_version={self._addr_params['api_version']} ")
                 # print(self._addr_params)
                 # sys.exit(1)
 
@@ -305,7 +305,7 @@ class FbxConfiguration:
                 'api_base_url': mdns_info['api_base_url'],
                 'api_version': mdns_info['api_version']
             }
-            print(f"[mdns] api_version={self._addr_params['api_version']} ")
+            log(f"[mdns] api_version={self._addr_params['api_version']} ")
             with open(self._addr_file, 'w') as of:
                 json.dump(self._addr_params, of, indent=True, sort_keys=True)
 
