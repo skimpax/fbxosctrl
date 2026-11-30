@@ -368,7 +368,7 @@ class FbxResponse:
         return self._resp.get('error_code')
 
 
-class FbxHttp():
+class FbxHttp:
     """HTTP transporter"""
 
     def __init__(self, conf):
@@ -908,7 +908,6 @@ def main():
             print(group)
 
     def test_FbxContact():
-        FbxContact
         print(u'\nContacts from freebox:')
         contacts = FbxContacts(ctrl)
         for contact in contacts:
