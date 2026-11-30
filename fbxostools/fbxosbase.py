@@ -421,7 +421,7 @@ class FbxHttp:
         log('GET response: {}'.format(r.text))
         return r
 
-def get(self, uri, timeout=None, no_login=False):
+    def get(self, uri, timeout=None, no_login=False):
         """GET request"""
         log(">>> get")
         try_cpt = 0
@@ -453,6 +453,8 @@ def get(self, uri, timeout=None, no_login=False):
             raise FbxException(
                 'GET error - http_status: {} {}'.format(r.status_code, r.text)
             )
+
+        return FbxResponse.build(r.text)
 
     def put(self, uri, data, timeout=None, no_login=False):
         """PUT request"""
