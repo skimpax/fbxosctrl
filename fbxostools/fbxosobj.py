@@ -1463,41 +1463,48 @@ class FbxContacts(FbxObjList):
 
     def __init__(self, ctrl, empty=False):
         """Contact list"""
-        # init object
-        FbxObjList.__init__(self, ctrl=ctrl, empty=empty)
+        super().__init__(ctrl=ctrl, empty=empty)
         self._o_type = FbxContact
         self._ol_type = FbxContacts
-        self._table_name = u'contact'
+        self._table_name = 'contact'
         self._uri = '/contact/'
         self._numbers = None
         self._emails = None
         self._cgroups = None
         self._addresses = None
         self._log = ">>> get_groups"
-        self._groups = FbxGroups(ctrl)
-        self._log = ">>> get_contact_in_groups"
+        self._groups = FbxGroups(ctrl, empty=empty)
         self._contact_in_group = {}
-        for group in self._groups:
-            uri = u'/contact/?page=1&start=0&limit=-1&filter=[{"property":"group_id","value":%s}]' % (group.id)
-            resp = self._http.get(uri)
-            if resp.success:
-                if resp.result is not None:
-                    for contact in resp.result:
-                        contact_id = contact.get(u'id')
-                        if contact_id not in self._contact_in_group:
-                            self._contact_in_group[contact_id] = []
-                        self._contact_in_group[contact_id].append(group.id)
-            else:
-                print(u'http.get failed: {}'.format(resp))
         self._contactGroups = FbxContactGroups(ctrl, empty=True)
-        for contact_id, value in self._contact_in_group.items():
-            for group_id in value:
-                cg = FbxContactGroup(ctrl, data={u'contact_id': contact_id, u'group_id': group_id})
-                self._contactGroups.append(cg)
-        self._log = ">>> get_contacts"
-        # init object list
-        if empty is False:
-            FbxObjList.init_list(self)
+
+        if not empty and ctrl is not None:
+            self._log = ">>> get_contact_in_groups"
+            for group in self._groups:
+                uri = (
+                    '/contact/?page=1&start=0&limit=-1&filter='
+                    '[{"property":"group_id","value":%s}]' % group.id
+                )
+                resp = self._http.get(uri)
+                if resp.success:
+                    if resp.result is not None:
+                        for contact in resp.result:
+                            contact_id = contact.get('id')
+                            if contact_id not in self._contact_in_group:
+                                self._contact_in_group[contact_id] = []
+                            self._contact_in_group[contact_id].append(group.id)
+                else:
+                    print('http.get failed: {}'.format(resp))
+
+            for contact_id, value in self._contact_in_group.items():
+                for group_id in value:
+                    cg = FbxContactGroup(
+                        ctrl,
+                        data={'contact_id': contact_id, 'group_id': group_id},
+                    )
+                    self._contactGroups.append(cg)
+
+            self._log = ">>> get_contacts"
+            self.init_list()
 
     def save_to_db(self):
         print("4.FbxContacts: save_to_db")
