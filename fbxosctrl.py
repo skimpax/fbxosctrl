@@ -594,7 +594,6 @@ class FbxServiceDhcp(FbxService):
 
         return count > 0
 
-
     def get_config(self):
         """Get the current DHCP config"""
         uri = '/dhcp/config/'
