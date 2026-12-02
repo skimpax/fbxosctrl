@@ -146,6 +146,7 @@ def test_fbx_response_validation():
     assert resp.success is False
     assert resp.error_code == "auth_required"
 
+
 def test_disable_all_port_forwardings():
     """Verify disable_all_port_forwardings disables only active rules by ID."""
     ctrl = FreeboxOSCtrl()
@@ -163,6 +164,7 @@ def test_disable_all_port_forwardings():
 
     assert rc == 0
     mock_disable.assert_called_once_with(pfwd_active, 42)
+
 
 def test_enable_all_port_forwardings():
     """Verify enable_all_port_forwardings enables only inactive rules by ID."""
