@@ -102,6 +102,38 @@ python3 fbxosctrl.py -c ~/.fbxosctrl --dhcpleases --save
 python3 fbxosctrl.py -c ~/.fbxosctrl --dhcpleases --archive --csv > archived_leases.csv
 ```
 
+### Bulk Port Forwarding Management (`--load-yaml`)
+
+Define your port forwarding rules in a YAML file (see `example_ports.yaml`) using the top-level `ports` key, then load them into your Freebox:
+
+> **Warning:** Running `--load-yaml` will **delete all existing port forwardings** on your Freebox before applying the rules from the YAML file.
+
+```bash
+# Replace all port forwardings with those defined in example_ports.yaml
+python3 fbxosctrl.py -c ~/.fbxosctrl --load-yaml example_ports.yaml
+
+# Bulk actions on existing port forwardings
+python3 fbxosctrl.py -c ~/.fbxosctrl --enable-all-pfwds
+python3 fbxosctrl.py -c ~/.fbxosctrl --disable-all-pfwds
+python3 fbxosctrl.py -c ~/.fbxosctrl --delete-all-pfwds
+```
+
+#### YAML File Structure (`example_ports.yaml`)
+
+Required fields per entry: `comment`, `wan_port_start`, and `lan_ip`. All other fields are optional.
+
+```yaml
+ports:
+  - comment: "Web Server (HTTPS)"
+    enabled: true          # Optional (default: true)
+    ip_proto: "tcp"        # Optional: "tcp" or "udp" (default: "tcp")
+    wan_port_start: 443    # Required
+    wan_port_end: 443      # Optional (default: same as wan_port_start)
+    lan_ip: "192.168.1.10" # Required
+    lan_port: 443          # Optional (default: 22)
+    src_ip: "0.0.0.0"      # Optional (default: "0.0.0.0")
+```
+
 ## Command-Line Options
 
 ### General & Configuration
