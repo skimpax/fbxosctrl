@@ -1,17 +1,32 @@
+# Port forwarding rules configuration for fbxosctrl
+# Usage: python3 fbxosctrl.py -c ~/.fbxosctrl --load-yaml example_ports.yaml
+# WARNING: --load-yaml deletes all existing port forwardings before creating these rules.
+
 ports:
+  - comment: "SSH Server (uses default values)"
+    wan_port_start: 2222
+    lan_ip: "192.168.1.10"
+    # Optional fields below default to:
+    # enabled: true
+    # lan_port: 22
+    # wan_port_end: <same as wan_port_start>
+    # ip_proto: "tcp"
+    # src_ip: "0.0.0.0"
 
-- {'comment': 'my-nuc', 'wan_port_start': 11000, 'lan_ip': '192.168.0.250' }
+  - comment: "Web Server HTTPS"
+    enabled: true
+    ip_proto: "tcp"
+    wan_port_start: 443
+    wan_port_end: 443
+    lan_ip: "192.168.1.10"
+    lan_port: 443
+    src_ip: "0.0.0.0"
 
-- {'comment': 't-ans0', 'wan_port_start': 12000, 'lan_ip': '192.168.0.200' }
-
-- {'comment': 'ans0',   'wan_port_start': 23000, 'lan_ip': '192.168.0.201' }
-- {'comment': 'ans1',   'wan_port_start': 23001, 'lan_ip': '192.168.0.202' }
-- {'comment': 'ans2',   'wan_port_start': 23002, 'lan_ip': '192.168.0.203' }
-- {'comment': 'ans3',   'wan_port_start': 23003, 'lan_ip': '192.168.0.204' }
-- {'comment': 'ans4',   'wan_port_start': 23004, 'lan_ip': '192.168.0.205' }
-- {'comment': 'ans5',   'wan_port_start': 23005, 'lan_ip': '192.168.0.206' }
-- {'comment': 'ans6',   'wan_port_start': 23006, 'lan_ip': '192.168.0.207' }
-- {'comment': 'ans7',   'wan_port_start': 23007, 'lan_ip': '192.168.0.208' }
-- {'comment': 'ans8',   'wan_port_start': 23008, 'lan_ip': '192.168.0.209' }
-- {'comment': 'ans9',   'wan_port_start': 23009, 'lan_ip': '192.168.0.210' }
-
+  - comment: "WireGuard VPN"
+    enabled: true
+    ip_proto: "udp"
+    wan_port_start: 51820
+    wan_port_end: 51820
+    lan_ip: "192.168.1.20"
+    lan_port: 51820
+    src_ip: "0.0.0.0"
