@@ -683,19 +683,28 @@ class FbxServicePortForwarding(FbxService):
         return pfwds
 
     def load_yaml(self):
-        self.delete_all_port_forwardings()
-        print("TODO: load_yaml")
-        # return
         yaml_path = self._ctrl.conf.yaml_path
-        print(f"TODO: load_yaml( {yaml_path} )")
+        log(f"load_yaml( {yaml_path} )")
         with open(yaml_path, 'r') as file:
             conf = yaml.safe_load(file)
-        print(f'conf: {conf}')
-        if 'ports' not in conf:
+
+        if not isinstance(conf, dict) or 'ports' not in conf:
             die("What no ports?")
 
+        if not isinstance(conf['ports'], list):
+            die("'ports' must be a list of port forwarding entries")
+
+        required_fields = ('comment', 'wan_port_start', 'lan_ip')
+        for idx, entry in enumerate(conf['ports']):
+            if not isinstance(entry, dict):
+                die(f"Invalid port entry at index {idx}")
+            for field in required_fields:
+                if field not in entry:
+                    die(f"Missing required field '{field}' in port entry {idx}")
+
+        self.delete_all_port_forwardings()
+
         for entry in conf['ports']:
-            print(f'entry: {entry}')
             if 'wan_port_end' not in entry:
                 entry['wan_port_end'] = entry['wan_port_start']
             defaults = {
@@ -707,19 +716,19 @@ class FbxServicePortForwarding(FbxService):
             for key in defaults:
                 if key not in entry:
                     entry[key] = defaults[key]
-            print(f'MODIFIED entry: {entry}')
 
-            data = {u"enabled": entry['enabled'],
-                    u"comment": entry['comment'],
-                    u"lan_port": entry['lan_port'],
-                    u"wan_port_end": entry['wan_port_end'],
-                    u"wan_port_start": entry['wan_port_start'],
-                    u"lan_ip": entry['lan_ip'],
-                    u"ip_proto": entry['ip_proto'],
-                    u"src_ip": entry['src_ip'],
-                    }
-            print(u'Create', data)
-            url = u'/fw/redir/'
+            data = {
+                "enabled": entry['enabled'],
+                "comment": entry['comment'],
+                "lan_port": entry['lan_port'],
+                "wan_port_end": entry['wan_port_end'],
+                "wan_port_start": entry['wan_port_start'],
+                "lan_ip": entry['lan_ip'],
+                "ip_proto": entry['ip_proto'],
+                "src_ip": entry['src_ip'],
+            }
+            log(f'Create {data}')
+            url = '/fw/redir/'
             resp = self._http.post(url, data=data)
             if not resp.success:
                 raise FbxException('Request failure: {}'.format(resp))
