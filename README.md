@@ -39,6 +39,25 @@ Command-line utility and Python library to monitor and control a **Freebox OS** 
    pip install -r requirements.txt
    ```
 
+### Convenience Shell Wrapper (`fbxosctrl.sh`)
+
+To avoid typing `python3 fbxosctrl.py -c ~/.fbxosctrl` and activating the virtual environment on every run, you can use the included `fbxosctrl.sh` wrapper script:
+
+```bash
+# 1. Make the wrapper executable
+chmod +x fbxosctrl.sh
+
+# 2. (Optional) Create a global symlink in your PATH
+sudo ln -sf "\$(pwd)/fbxosctrl.sh" /usr/local/bin/fbxosctrl
+
+# 3. Run commands directly from anywhere
+fbxosctrl --sinfo
+fbxosctrl --pfwd --yaml > port_forwardings.yaml
+fbxosctrl --dhcpleases --csv > dhcp_leases.csv
+```
+
+> **Tip:** The wrapper automatically uses `.venv/bin/python` (if present) and defaults to `~/.fbxosctrl` as the configuration directory. You can override this path anytime using `-c /custom/path` or the `FBXOSCTRL_CONF` environment variable.
+
 ---
 
 ## Initial Setup & Registration
