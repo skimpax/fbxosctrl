@@ -258,3 +258,82 @@ def test_load_yaml_missing_ports_key_exits(tmp_path):
         ctrl.srv_port.load_yaml()
 
     assert exc_info.value.code == 1
+
+
+def test_load_yaml_applies_defaults_and_posts_rules(tmp_path):
+    """Verify load_yaml clears existing rules, fills defaults, and posts new ones."""
+    yaml_file = tmp_path / "ports.yaml"
+    yaml_file.write_text(
+        "ports:\n"
+        "  - comment: SSH\n"
+        "    wan_port_start: 2222\n"
+        "    lan_ip: 192.168.1.10\n",
+        encoding="utf-8",
+    )
+
+    ctrl = FreeboxOSCtrl()
+    ctrl.conf.yaml_path = str(yaml_file)
+
+    fake_resp = FbxResponse(json.dumps({"success": True, "result": {"id": 1}}))
+
+    with patch.object(
+        ctrl.srv_port, "delete_all_port_forwardings"
+    ) as mock_del_all, patch.object(
+        ctrl.srv_port._http, "post", return_value=fake_resp
+    ) as mock_post:
+        rc = ctrl.srv_port.load_yaml()
+
+    assert rc == 0
+    mock_del_all.assert_called_once()
+    mock_post.assert_called_once_with(
+        "/fw/redir/",
+        data={
+            "enabled": True,
+            "comment": "SSH",
+            "lan_port": 22,
+            "wan_port_end": 2222,
+            "wan_port_start": 2222,
+            "lan_ip": "192.168.1.10",
+            "ip_proto": "tcp",
+            "src_ip": "0.0.0.0",
+        },
+    )
+
+
+def test_load_yaml_invalid_file_does_not_delete_existing_rules(tmp_path):
+    """Verify invalid YAML aborts before calling delete_all_port_forwardings."""
+    yaml_file = tmp_path / "invalid.yaml"
+    yaml_file.write_text("other_key:\n  - foo: bar\n", encoding="utf-8")
+
+    ctrl = FreeboxOSCtrl()
+    ctrl.conf.yaml_path = str(yaml_file)
+
+    with patch.object(
+        ctrl.srv_port, "delete_all_port_forwardings"
+    ) as mock_del_all, pytest.raises(SystemExit) as exc_info:
+        ctrl.srv_port.load_yaml()
+
+    assert exc_info.value.code == 1
+    mock_del_all.assert_not_called()
+
+
+def test_load_yaml_missing_required_field_does_not_delete_rules(tmp_path):
+    """Verify missing required field aborts before deleting existing rules."""
+    yaml_file = tmp_path / "incomplete.yaml"
+    yaml_file.write_text(
+        "ports:\n"
+        "  - comment: Incomplete rule without lan_ip\n"
+        "    wan_port_start: 8080\n",
+        encoding="utf-8",
+    )
+
+    ctrl = FreeboxOSCtrl()
+    ctrl.conf.yaml_path = str(yaml_file)
+
+    with patch.object(
+        ctrl.srv_port, "delete_all_port_forwardings"
+    ) as mock_del_all, pytest.raises(SystemExit) as exc_info:
+        ctrl.srv_port.load_yaml()
+
+    assert exc_info.value.code == 1
+    mock_del_all.assert_not_called()
