@@ -15,16 +15,12 @@ Command-line utility and Python library to monitor and control a **Freebox OS** 
 
 ## Features
 
-- **System & Connection Monitoring**: View system info, temperatures, uptime (`--sinfo`), Ethernet status (`--einfo`), and xDSL/FTTH line metrics (`--linfo`).
-- **Wi-Fi Control**: Check or toggle Wi-Fi radio (`--wrstatus`, `--wron`, `--wroff`) and Wi-Fi planning (`--wpstatus`, `--wpon`, `--wpoff`).
-- **DHCP & Port Forwarding Management**: List active and static DHCP leases (`--dhcpleases`, `--dhcpstleases`), list or bulk-manage port forwardings (`--pfwd`, `--load-yaml`), and restore configurations from local archives.
-- **Calls & Contacts**: List call logs (`--clist`, `--cnew`), mark calls as read (`--cread`), and inspect contacts (`--contacts`).
-- **Storage & Downloads**: Check connected drives (`--dlist`, `--dspace`) and active downloads (`--tlist`).
-- **Multiple Output & Archive Formats**:
-  - Human-readable terminal output (default)
-  - Raw JSON output (`-j`)
-  - **Native CSV export (`--csv`)** (semicolon-delimited, ready for Excel/LibreOffice)
-  - Local SQLite archiving (`--save`, `--archive`, `--restore`) with **100% offline support** when using `--archive`.
+- **System & Network Monitoring**: Real-time metrics for hardware info, temperatures, uptime (`--sinfo`), Ethernet status (`--einfo`), and xDSL/FTTH links (`--linfo`).
+- **Wireless Management**: Status and control for Wi-Fi radios (`--wrstatus`, `--wron`, `--wroff`) and operational schedules (`--wpstatus`, `--wpon`, `--wpoff`).
+- **Network & Access Control**: DHCP lease tracking (`--dhcpleases`, `--dhcpstleases`), port forwarding via `--pfwd` or `--load-yaml`, and local backup restoration.
+- **Communications & Directory**: Call log inspection (`--clist`, `--cnew`), marking calls as read (`--cread`), and contact browsing (`--contacts`).
+- **Storage & Tasks**: Drive health monitoring (`--dlist`, `--dspace`) and download task tracking (`--tlist`).
+- **Flexible Export & Archiving**: Support for terminal output, JSON (`-j`), CSV (`--csv`), YAML port forwarding config (`--yaml`), and SQLite database saving/restoring (`--save`, `--archive`, `--restore`).
 
 ---
 
@@ -74,7 +70,7 @@ python3 fbxosctrl.py -c ~/.fbxosctrl --linfo
 python3 fbxosctrl.py -c ~/.fbxosctrl --wrstatus
 ```
 
-### Exporting Data (`--csv` and `-j`)
+### Exporting Data (`--csv`, `--yaml`, and `-j`)
 ```bash
 # Export active DHCP leases to CSV
 python3 fbxosctrl.py -c ~/.fbxosctrl --dhcpleases --csv > dhcp_leases.csv
@@ -84,6 +80,7 @@ python3 fbxosctrl.py -c ~/.fbxosctrl --dhcpstleases --csv > static_leases.csv
 
 # Export port forwardings to CSV
 python3 fbxosctrl.py -c ~/.fbxosctrl --pfwd --csv > port_forwardings.csv
+python3 fbxosctrl.py -c ~/.fbxosctrl --pfwd --yaml > port_forwardings.yaml
 
 # Export contacts or call logs to CSV
 python3 fbxosctrl.py -c ~/.fbxosctrl --contacts --csv > contacts.csv
@@ -198,6 +195,7 @@ ports:
 | :--- | :--- |
 | `-j` | Output raw JSON format |
 | `--csv` | Export output as semicolon-delimited CSV |
+| `--yaml` | Export port forwardings in YAML format |
 | `--save` | Save current query results into the local SQLite database (`fbxosctrl.db`) |
 | `--archive` | Query saved data from the local SQLite archive (100% offline) |
 | `--restore` | Restore configuration from local SQLite archives |
