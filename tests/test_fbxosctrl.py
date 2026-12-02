@@ -183,3 +183,78 @@ def test_enable_all_port_forwardings():
 
     assert rc == 0
     mock_enable.assert_called_once_with(pfwd_inactive, 99)
+
+
+def test_delete_all_port_forwardings():
+    """Verify delete_all_port_forwardings deletes every rule by its Freebox ID."""
+    ctrl = FreeboxOSCtrl()
+    ctrl.conf.resp_archive = False
+    ctrl.conf.resp_save = False
+
+    pfwd_1 = MagicMock(id=10)
+    pfwd_2 = MagicMock(id=25)
+
+    with patch(
+        "fbxosctrl.FbxPortForwardings",
+        return_value=[pfwd_1, pfwd_2],
+    ), patch.object(ctrl.srv_port, "delete_port") as mock_delete:
+        ctrl.srv_port.delete_all_port_forwardings()
+
+    assert mock_delete.call_count == 2
+    mock_delete.assert_any_call(pfwd_1, 10)
+    mock_delete.assert_any_call(pfwd_2, 25)
+
+
+def test_load_yaml_applies_defaults_and_posts_rules(tmp_path):
+    """Verify load_yaml clears existing rules, fills defaults, and posts new ones."""
+    yaml_file = tmp_path / "ports.yaml"
+    yaml_file.write_text(
+        "ports:\n"
+        "  - comment: SSH\n"
+        "    wan_port_start: 2222\n"
+        "    lan_ip: 192.168.1.10\n",
+        encoding="utf-8",
+    )
+
+    ctrl = FreeboxOSCtrl()
+    ctrl.conf.yaml_path = str(yaml_file)
+
+    fake_resp = FbxResponse(json.dumps({"success": True, "result": {"id": 1}}))
+
+    with patch.object(
+        ctrl.srv_port, "delete_all_port_forwardings"
+    ) as mock_del_all, patch.object(
+        ctrl.srv_port._http, "post", return_value=fake_resp
+    ) as mock_post:
+        rc = ctrl.srv_port.load_yaml()
+
+    assert rc == 0
+    mock_del_all.assert_called_once()
+    mock_post.assert_called_once_with(
+        "/fw/redir/",
+        data={
+            "enabled": True,
+            "comment": "SSH",
+            "lan_port": 22,
+            "wan_port_end": 2222,
+            "wan_port_start": 2222,
+            "lan_ip": "192.168.1.10",
+            "ip_proto": "tcp",
+            "src_ip": "0.0.0.0",
+        },
+    )
+
+
+def test_load_yaml_missing_ports_key_exits(tmp_path):
+    """Verify load_yaml exits with code 1 when 'ports' key is missing."""
+    yaml_file = tmp_path / "invalid.yaml"
+    yaml_file.write_text("other_key:\n  - foo: bar\n", encoding="utf-8")
+
+    ctrl = FreeboxOSCtrl()
+    ctrl.conf.yaml_path = str(yaml_file)
+
+    with patch.object(ctrl.srv_port, "delete_all_port_forwardings"), \
+         pytest.raises(SystemExit) as exc_info:
+        ctrl.srv_port.load_yaml()
+
+    assert exc_info.value.code == 1
