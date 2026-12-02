@@ -26,7 +26,7 @@ from fbxostools.fbxosdb import FbxDbTable
 
 import yaml
 
-FBXOSCTRL_VERSION = "2.5.0.afer92.mjbright"  # 2026/12/30
+FBXOSCTRL_VERSION = "2.5.1.afer92.mjbright"  # 2026/12/30
 
 __author__ = "Christophe Lherieau (aka skimpax)"
 __copyright__ = "Copyright 2019, Christophe Lherieau"
