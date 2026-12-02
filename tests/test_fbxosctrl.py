@@ -3,7 +3,7 @@
 
 import json
 import os
-from unittest.mock import patch
+from unittest.mock import MagicMock, patch
 
 import pytest
 
@@ -145,3 +145,39 @@ def test_fbx_response_validation():
     resp = FbxResponse(err_payload)
     assert resp.success is False
     assert resp.error_code == "auth_required"
+
+def test_disable_all_port_forwardings():
+    """Verify disable_all_port_forwardings disables only active rules by ID."""
+    ctrl = FreeboxOSCtrl()
+    ctrl.conf.resp_archive = False
+    ctrl.conf.resp_save = False
+
+    pfwd_active = MagicMock(id=42, enabled=True)
+    pfwd_inactive = MagicMock(id=99, enabled=False)
+
+    with patch(
+        "fbxosctrl.FbxPortForwardings",
+        return_value=[pfwd_active, pfwd_inactive],
+    ), patch.object(ctrl.srv_port, "disable_port") as mock_disable:
+        rc = ctrl.srv_port.disable_all_port_forwardings()
+
+    assert rc == 0
+    mock_disable.assert_called_once_with(pfwd_active, 42)
+
+def test_enable_all_port_forwardings():
+    """Verify enable_all_port_forwardings enables only inactive rules by ID."""
+    ctrl = FreeboxOSCtrl()
+    ctrl.conf.resp_archive = False
+    ctrl.conf.resp_save = False
+
+    pfwd_active = MagicMock(id=42, enabled=True)
+    pfwd_inactive = MagicMock(id=99, enabled=False)
+
+    with patch(
+        "fbxosctrl.FbxPortForwardings",
+        return_value=[pfwd_active, pfwd_inactive],
+    ), patch.object(ctrl.srv_port, "enable_port") as mock_enable:
+        rc = ctrl.srv_port.enable_all_port_forwardings()
+
+    assert rc == 0
+    mock_enable.assert_called_once_with(pfwd_inactive, 99)
