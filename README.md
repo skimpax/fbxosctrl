@@ -1,5 +1,9 @@
 # fbxosctrl
 
+Command-line utility and Python library to monitor and control a **Freebox OS** server (Freebox Revolution, Pop, Delta, Ultra) via its local REST API.
+
+> **Note:** This repository is a fork of [skimpax/fbxosctrl](https://github.com/skimpax/fbxosctrl), originally created by **skimpax**.
+
 [![GitHub Release](https://shields.io/github/v/release/afer92/fbxosctrl?style=flat-square&logo=github)](https://github.com)
 [![Lint & Tests (flake8 + pytest)](https://github.com/afer92/fbxosctrl/actions/workflows/lint.yml/badge.svg)](https://github.com/afer92/fbxosctrl/actions/workflows/lint.yml)
 [![Python 3.8+](https://shields.io/badge/python-3.8+-blue.svg?style=flat-square&logo=python&logoColor=white)](https://python.org)
@@ -98,6 +102,74 @@ python3 fbxosctrl.py -c ~/.fbxosctrl --dhcpleases --save
 python3 fbxosctrl.py -c ~/.fbxosctrl --dhcpleases --archive --csv > archived_leases.csv
 ```
 
+## Command-Line Options
+
+### General & Configuration
+
+| Option | Description |
+| :--- | :--- |
+| `-h`, `--help` | Show help message and exit |
+| `--version` | Show program version number and exit |
+| `-v` | Enable verbose output |
+| `-c CONF_PATH` | Specify the configuration directory (e.g., `~/.fbxosctrl`) |
+| `--regapp` | Register the application with the Freebox Server |
+
+### System & Connection Monitoring
+
+| Option | Description |
+| :--- | :--- |
+| `--sinfo` | Display system information, temperatures, and uptime |
+| `--einfo` | Display Ethernet ports status |
+| `--linfo` | Display xDSL / FTTH line connection metrics |
+| *(reboot)* | Reboot the Freebox Server *(check `--help` for exact flag)* |
+
+### Wi-Fi Control
+
+| Option | Description |
+| :--- | :--- |
+| `--wrstatus` | Check current Wi-Fi radio status |
+| `--wron` | Enable Wi-Fi radio |
+| `--wroff` | Disable Wi-Fi radio |
+| `--wpstatus` | Check Wi-Fi planning status |
+| `--wpon` | Enable Wi-Fi planning |
+| `--wpoff` | Disable Wi-Fi planning |
+
+### DHCP & Port Forwarding
+
+| Option | Description |
+| :--- | :--- |
+| `--dhcpleases` | List active DHCP leases |
+| `--dhcpstleases` | List static DHCP leases |
+| `--pfwd` | List configured port forwardings |
+| `--load-yaml <file>` | Bulk-manage / load port forwardings from a YAML file |
+
+### Calls & Contacts
+
+| Option | Description |
+| :--- | :--- |
+| `--clist` | List all call logs |
+| `--cnew` | List unread / new calls |
+| `--cread` | Mark calls as read |
+| `--contacts` | List Freebox contacts |
+
+### Storage & Downloads
+
+| Option | Description |
+| :--- | :--- |
+| `--dlist` | List connected storage drives |
+| `--dspace` | Check available storage space |
+| `--tlist` | List active downloads / tasks |
+
+### Output & Local SQLite Archiving
+
+| Option | Description |
+| :--- | :--- |
+| `-j` | Output raw JSON format |
+| `--csv` | Export output as semicolon-delimited CSV |
+| `--save` | Save current query results into the local SQLite database (`fbxosctrl.db`) |
+| `--archive` | Query saved data from the local SQLite archive (100% offline) |
+| `--restore` | Restore configuration from local SQLite archives |
+
 ---
 
 ## Development & Testing
@@ -111,6 +183,10 @@ pytest -v
 ```
 
 ---
+
+## Credits & Acknowledgments
+
+* **Original Project:** [skimpax/fbxosctrl](https://github.com/skimpax/fbxosctrl) — Created and maintained by **skimpax**. This fork builds upon their original implementation of the Freebox OS REST API client.
 
 ## License
 
