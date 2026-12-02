@@ -795,59 +795,50 @@ class FbxServicePortForwarding(FbxService):
         pass
 
     def disable_all_port_forwardings(self):
-        """ TODO: Disable *all* port forwarding """
-        print("TODO: Disable *all* port forwarding")
-        self._pfwds = self.load_from_archive()
+        """Disable *all* port forwardings."""
+        if self._conf.resp_archive:
+            self._pfwds = self.load_from_archive()
+        else:
+            self._pfwds = FbxPortForwardings(self._ctrl)
+
         if len(self._pfwds) == 0:
             print('No port forwardings')
             return 0
 
-        print(u'Disabling port forwardings')
-        count = 0
+        print('Disabling port forwardings')
         for pfwd in self._pfwds:
-            if pfwd.enabled:
+            if not pfwd.enabled:
                 continue
-            count += 1
-            # tcount += 1
-            # pfwd to be displayed
-            print(u'DISABLE {}# {}'.format(count, pfwd))
-            # TODO: add a setter - with api call
-            #       (compare with wifi: _set_wifi_radio_state(self, set_on): )
-            #       see lines ~ 861 also ... for /fw/redir
-            # pfwd.enabled = True
-            self.enable_port(pfwd, count)
+            print('DISABLE {}# {}'.format(pfwd.id, pfwd))
+            self.disable_port(pfwd, pfwd.id)
 
         if self._conf.resp_save:
+            self._pfwds = FbxPortForwardings(self._ctrl)
             self._pfwds.save_to_db()
-        pass
+        return 0
 
     def enable_all_port_forwardings(self):
-        """TODO: Enable *all* port forwarding"""
-        print("TODO: Enable *all* port forwarding")
-        self._pfwds = self.load_from_archive()
+        """Enable *all* port forwardings."""
+        if self._conf.resp_archive:
+            self._pfwds = self.load_from_archive()
+        else:
+            self._pfwds = FbxPortForwardings(self._ctrl)
+
         if len(self._pfwds) == 0:
             print('No port forwardings')
             return 0
 
-        # HERE:
-        print(u'Enabling port forwardings')
-        count = 0
+        print('Enabling port forwardings')
         for pfwd in self._pfwds:
             if pfwd.enabled:
                 continue
-            count += 1
-            # tcount += 1
-            # pfwd to be displayed
-            print(u'ENABLE {}# {}'.format(count, pfwd))
-            # TODO: add a setter - with api call
-            #       (compare with wifi: _set_wifi_radio_state(self, set_on): )
-            #       see lines ~ 861 also ... for /fw/redir
-            # pfwd.enabled = True
-            self.enable_port(pfwd, count)
+            print('ENABLE {}# {}'.format(pfwd.id, pfwd))
+            self.enable_port(pfwd, pfwd.id)
 
         if self._conf.resp_save:
+            self._pfwds = FbxPortForwardings(self._ctrl)
             self._pfwds.save_to_db()
-        pass
+        return 0
 
     # HERE:
     def delete_port(self, pwd, count):
