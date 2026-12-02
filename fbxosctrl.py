@@ -997,6 +997,23 @@ class FbxServicePortForwarding(FbxService):
             print(self._pfwds.to_csv())
             return 0
 
+        if getattr(self._conf, 'resp_as_yaml', False):
+            ports_list = [
+                {
+                    "comment": pfwd.comment,
+                    "enabled": pfwd.enabled,
+                    "ip_proto": pfwd.ip_proto,
+                    "wan_port_start": pfwd.wan_port_start,
+                    "wan_port_end": pfwd.wan_port_end,
+                    "lan_ip": pfwd.lan_ip,
+                    "lan_port": pfwd.lan_port,
+                    "src_ip": pfwd.src_ip,
+                }
+                for pfwd in self._pfwds
+            ]
+            print(yaml.safe_dump({"ports": ports_list}, sort_keys=False))
+            return 0
+
         if self._conf.resp_as_json:
             return self._pfwds.json
 
@@ -1384,6 +1401,10 @@ class FreeboxOSCli:
             action='store_true',
             help='print Freebox Server response in CSV format')
         self._parser.add_argument(
+            '--yaml',
+            action='store_true',
+            help='print Freebox Server response in YAML format')
+        self._parser.add_argument(
             '-c',
             nargs=1,
             dest='conf_path',
@@ -1615,6 +1636,11 @@ class FreeboxOSCli:
         if argsdict.get('csv'):
             self._ctrl.conf.resp_as_csv = True
         del argsdict['csv']
+
+        # Activate yaml output if requested
+        if argsdict.get('yaml'):
+            self._ctrl.conf.resp_as_yaml = True
+        del argsdict['yaml']
 
         # Activate read from archive
         if argsdict.get('archive'):
