@@ -297,3 +297,32 @@ def test_load_yaml_missing_required_field_does_not_delete_rules(tmp_path):
 
     assert exc_info.value.code == 1
     mock_del_all.assert_not_called()
+
+
+def test_pfwd_yaml_export(capsys):
+    """Verify --pfwd --yaml exports rules in a format compatible with --load-yaml."""
+    ctrl = FreeboxOSCtrl()
+    ctrl.conf.resp_archive = False
+    ctrl.conf.resp_save = False
+    ctrl.conf.resp_as_yaml = True
+
+    pfwd = MagicMock(
+        comment="Web HTTPS",
+        enabled=True,
+        ip_proto="tcp",
+        wan_port_start=443,
+        wan_port_end=443,
+        lan_ip="192.168.1.10",
+        lan_port=443,
+        src_ip="0.0.0.0",
+    )
+
+    with patch("fbxosctrl.FbxPortForwardings", return_value=[pfwd]):
+        rc = ctrl.srv_port.get_port_forwardings()
+
+    assert rc == 0
+    captured = capsys.readouterr().out
+    assert "ports:" in captured
+    assert "comment: Web HTTPS" in captured
+    assert "wan_port_start: 443" in captured
+    assert "lan_ip: 192.168.1.10" in captured
