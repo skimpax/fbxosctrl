@@ -950,28 +950,6 @@ class FbxServicePortForwarding(FbxService):
             raise FbxException('Request failure: {}'.format(resp))
         return 0
 
-    def disable_port_forwardings(self):
-        """Disable specific port forwarding(s) by ID."""
-        pfwd_ids = getattr(self._conf, 'disable_pfwd_ids', [])
-        for pfwd_id in pfwd_ids:
-            self.disable_port(None, pfwd_id)
-
-        if self._conf.resp_save:
-            self._pfwds = FbxPortForwardings(self._ctrl)
-            self._pfwds.save_to_db()
-        return 0
-
-    def enable_port_forwardings(self):
-        """Enable specific port forwarding(s) by ID."""
-        pfwd_ids = getattr(self._conf, 'enable_pfwd_ids', [])
-        for pfwd_id in pfwd_ids:
-            self.enable_port(None, pfwd_id)
-
-        if self._conf.resp_save:
-            self._pfwds = FbxPortForwardings(self._ctrl)
-            self._pfwds.save_to_db()
-        return 0
-
     def get_port_forwardings(self):
         """List the port forwardings on going."""
         log("START get_port_forwardings(self)")
