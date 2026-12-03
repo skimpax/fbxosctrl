@@ -803,6 +803,58 @@ class FbxServicePortForwarding(FbxService):
 
         pass
 
+    def _resolve_pfwd_targets(self, targets):
+        """Resolve a list of rule IDs (int/str) or exact comments to Freebox rule IDs."""
+        pfwds = FbxPortForwardings(self._ctrl)
+        by_id = {str(p.id): p.id for p in pfwds}
+        resolved = []
+
+        for target in targets:
+            target_str = str(target)
+            if target_str in by_id:
+                resolved.append(by_id[target_str])
+                continue
+
+            matches = [p.id for p in pfwds if p.comment == target_str]
+            if not matches:
+                die(f"Port forwarding not found (ID or comment): '{target_str}'")
+            resolved.extend(matches)
+
+        return resolved
+
+    def delete_port_forwardings(self):
+        """Delete specific port forwarding(s) by ID or comment."""
+        targets = getattr(self._conf, 'delete_pfwd_targets', [])
+        for pfwd_id in self._resolve_pfwd_targets(targets):
+            self.delete_port(None, pfwd_id)
+
+        if self._conf.resp_save:
+            self._pfwds = FbxPortForwardings(self._ctrl)
+            self._pfwds.save_to_db()
+        return 0
+
+    def disable_port_forwardings(self):
+        """Disable specific port forwarding(s) by ID or comment."""
+        targets = getattr(self._conf, 'disable_pfwd_targets', [])
+        for pfwd_id in self._resolve_pfwd_targets(targets):
+            self.disable_port(None, pfwd_id)
+
+        if self._conf.resp_save:
+            self._pfwds = FbxPortForwardings(self._ctrl)
+            self._pfwds.save_to_db()
+        return 0
+
+    def enable_port_forwardings(self):
+        """Enable specific port forwarding(s) by ID or comment."""
+        targets = getattr(self._conf, 'enable_pfwd_targets', [])
+        for pfwd_id in self._resolve_pfwd_targets(targets):
+            self.enable_port(None, pfwd_id)
+
+        if self._conf.resp_save:
+            self._pfwds = FbxPortForwardings(self._ctrl)
+            self._pfwds.save_to_db()
+        return 0
+
     def disable_all_port_forwardings(self):
         """Disable *all* port forwardings."""
         if self._conf.resp_archive:
@@ -1505,44 +1557,27 @@ class FreeboxOSCli:
             metavar='ID',
             help='enable specific port forwarding(s) by ID')
 
-        """
-        #### TODO:    START - Arguments to implement
-        #self._parser.add_argument( '-c', nargs=1, dest='conf_path', default='.', help=...')
-        group.add_argument(   # TODO: implement ...
-            #'--delete-pfwds',
-            '-D',
-            # default=argparse.SUPPRESS,
-            default='',   # Empty list as default
-            #nargs=1,      # Comma-separated list of Port-forwards
-            #dest='ports_list',
-            action='store_true',
-            help='delete specified port forwardings')
-        group.add_argument(   # TODO: implement ...
-            '--disable-pfwds',
-            # default=argparse.SUPPRESS,
-            default='',   # Empty list as default
-            #nargs=1,      # Comma-separated list of Port-forwards
-            #dest='ports_list',
-            action='store_true',
-            help='disable specified port forwardings')
-        group.add_argument(   # TODO: implement ...
-            '--enable-pfwds',
-            # default=argparse.SUPPRESS,
-            default='',   # Empty list as default
-            #nargs=1,      # Comma-separated list of Port-forwards
-            #dest='ports_list',
-            action='store_true',
-            help='enable specified port forwardings')
-        group.add_argument(   # TODO: implement ...
-            '--add-pfwds',
-            # default=argparse.SUPPRESS,
-            default='',   # Empty list as default
-            #nargs=1,      # Comma-separated list of Port-forwards
-            #dest='ports_list',
-            action='store_true',
-            help='add specific port forwardings')
-        #### TODO:    END   - Arguments to implement
-        """
+        group.add_argument(
+            '--delete-pfwd',
+            default=None,
+            dest='delete_pfwds',
+            nargs='+',
+            metavar='ID_OR_NAME',
+            help='delete specific port forwarding(s) by ID or comment')
+        group.add_argument(
+            '--disable-pfwd',
+            default=None,
+            dest='disable_pfwds',
+            nargs='+',
+            metavar='ID_OR_NAME',
+            help='disable specific port forwarding(s) by ID or comment')
+        group.add_argument(
+            '--enable-pfwd',
+            default=None,
+            dest='enable_pfwds',
+            nargs='+',
+            metavar='ID_OR_NAME',
+            help='enable specific port forwarding(s) by ID or comment')
 
         group.add_argument(
             '--clist',
@@ -1682,6 +1717,15 @@ class FreeboxOSCli:
 
         if argsdict.get('enable_pfwds'):
             self._ctrl.conf.enable_pfwd_ids = argsdict['enable_pfwds']
+
+        if argsdict.get('delete_pfwds'):
+            self._ctrl.conf.delete_pfwd_targets = argsdict['delete_pfwds']
+
+        if argsdict.get('disable_pfwds'):
+            self._ctrl.conf.disable_pfwd_targets = argsdict['disable_pfwds']
+
+        if argsdict.get('enable_pfwds'):
+            self._ctrl.conf.enable_pfwd_targets = argsdict['enable_pfwds']
 
         # Set configuration path (local directory by default)
         conf_path = argsdict.get('conf_path')[0]
