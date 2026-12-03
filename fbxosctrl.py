@@ -1588,7 +1588,6 @@ class FreeboxOSCli:
             'dhcpstleases': self._ctrl.srv_dhcp.get_static_leases,
 
             'pfwd': self._ctrl.srv_port.get_port_forwardings,
-            'add_pfwds': self._ctrl.srv_port.add_port_forwardings,
 
             'load_yaml': self._ctrl.srv_port.load_yaml,
 
