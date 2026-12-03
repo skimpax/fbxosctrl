@@ -21,18 +21,40 @@ fi
 DEFAULT_CONF="${FBXOSCTRL_CONF:-$HOME/.fbxosctrl}"
 mkdir -p "$DEFAULT_CONF"
 
-# Vérifie si l'utilisateur a déjà fourni l'option -c ou -h/--help/--version
+# Inspecte les arguments pour détecter -c, -h/--help/--version et le raccourci --ip
 HAS_CONF=false
 SKIP_CONF=false
+IP_SHORTCUT=false
+FILTERED_ARGS=()
+
 for arg in "$@"; do
     case "$arg" in
-        -c) HAS_CONF=true ;;
-        -h|--help|--version) SKIP_CONF=true ;;
+        -c)
+            HAS_CONF=true
+            FILTERED_ARGS+=("$arg")
+            ;;
+        -h|--help|--version)
+            SKIP_CONF=true
+            FILTERED_ARGS+=("$arg")
+            ;;
+        --ip)
+            IP_SHORTCUT=true
+            FILTERED_ARGS+=("--dhcpleases")
+            ;;
+        *)
+            FILTERED_ARGS+=("$arg")
+            ;;
     esac
 done
 
-if [ "$HAS_CONF" = true ] || [ "$SKIP_CONF" = true ]; then
-    exec "$PYTHON_BIN" "$REPO_DIR/fbxosctrl.py" "$@"
+CMD=("$PYTHON_BIN" "$REPO_DIR/fbxosctrl.py")
+if [ "$HAS_CONF" = false ] && [ "$SKIP_CONF" = false ]; then
+    CMD+=(-c "$DEFAULT_CONF")
+fi
+CMD+=("${FILTERED_ARGS[@]}")
+
+if [ "$IP_SHORTCUT" = true ]; then
+    "${CMD[@]}" | grep -E "^([0-9]+#|List of)"
 else
-    exec "$PYTHON_BIN" "$REPO_DIR/fbxosctrl.py" -c "$DEFAULT_CONF" "$@"
+    exec "${CMD[@]}"
 fi
