@@ -326,3 +326,31 @@ def test_pfwd_yaml_export(capsys):
     assert "comment: Web HTTPS" in captured
     assert "wan_port_start: 443" in captured
     assert "lan_ip: 192.168.1.10" in captured
+
+
+def test_disable_specific_port_forwardings():
+    """Verify --disable-pfwd disables only the specified rule IDs."""
+    ctrl = FreeboxOSCtrl()
+    ctrl.conf.resp_save = False
+    ctrl.conf.disable_pfwd_ids = [3, 7]
+
+    with patch.object(ctrl.srv_port, "disable_port") as mock_disable:
+        rc = ctrl.srv_port.disable_port_forwardings()
+
+    assert rc == 0
+    assert mock_disable.call_count == 2
+    mock_disable.assert_any_call(None, 3)
+    mock_disable.assert_any_call(None, 7)
+
+
+def test_enable_specific_port_forwardings():
+    """Verify --enable-pfwd enables only the specified rule IDs."""
+    ctrl = FreeboxOSCtrl()
+    ctrl.conf.resp_save = False
+    ctrl.conf.enable_pfwd_ids = [3]
+
+    with patch.object(ctrl.srv_port, "enable_port") as mock_enable:
+        rc = ctrl.srv_port.enable_port_forwardings()
+
+    assert rc == 0
+    mock_enable.assert_called_once_with(None, 3)
