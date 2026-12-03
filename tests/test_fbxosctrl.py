@@ -329,12 +329,18 @@ def test_pfwd_yaml_export(capsys):
 
 
 def test_disable_specific_port_forwardings():
-    """Verify --disable-pfwd disables only the specified rule IDs."""
+    """Verify --disable-pfwd disables only the specified rule IDs or comments."""
     ctrl = FreeboxOSCtrl()
     ctrl.conf.resp_save = False
-    ctrl.conf.disable_pfwd_ids = [3, 7]
+    ctrl.conf.disable_pfwd_targets = ["3", "Web HTTPS"]
 
-    with patch.object(ctrl.srv_port, "disable_port") as mock_disable:
+    pfwd_1 = MagicMock(id=3, comment="SSH")
+    pfwd_2 = MagicMock(id=7, comment="Web HTTPS")
+
+    with patch(
+        "fbxosctrl.FbxPortForwardings",
+        return_value=[pfwd_1, pfwd_2],
+    ), patch.object(ctrl.srv_port, "disable_port") as mock_disable:
         rc = ctrl.srv_port.disable_port_forwardings()
 
     assert rc == 0
@@ -344,13 +350,59 @@ def test_disable_specific_port_forwardings():
 
 
 def test_enable_specific_port_forwardings():
-    """Verify --enable-pfwd enables only the specified rule IDs."""
+    """Verify --enable-pfwd enables only the specified rule IDs or comments."""
     ctrl = FreeboxOSCtrl()
     ctrl.conf.resp_save = False
-    ctrl.conf.enable_pfwd_ids = [3]
+    ctrl.conf.enable_pfwd_targets = ["3"]
 
-    with patch.object(ctrl.srv_port, "enable_port") as mock_enable:
+    pfwd_1 = MagicMock(id=3, comment="SSH")
+
+    with patch(
+        "fbxosctrl.FbxPortForwardings",
+        return_value=[pfwd_1],
+    ), patch.object(ctrl.srv_port, "enable_port") as mock_enable:
         rc = ctrl.srv_port.enable_port_forwardings()
 
     assert rc == 0
     mock_enable.assert_called_once_with(None, 3)
+
+
+def test_delete_specific_port_forwardings():
+    """Verify --delete-pfwd deletes matching rules by ID or comment."""
+    ctrl = FreeboxOSCtrl()
+    ctrl.conf.resp_save = False
+    ctrl.conf.delete_pfwd_targets = ["3", "Old Rule"]
+
+    pfwd_1 = MagicMock(id=3, comment="SSH")
+    pfwd_2 = MagicMock(id=9, comment="Old Rule")
+
+    with patch(
+        "fbxosctrl.FbxPortForwardings",
+        return_value=[pfwd_1, pfwd_2],
+    ), patch.object(ctrl.srv_port, "delete_port") as mock_delete:
+        rc = ctrl.srv_port.delete_port_forwardings()
+
+    assert rc == 0
+    assert mock_delete.call_count == 2
+    mock_delete.assert_any_call(None, 3)
+    mock_delete.assert_any_call(None, 9)
+
+
+def test_delete_specific_port_forwardings_unknown_target_exits():
+    """Verify --delete-pfwd exits with code 1 when ID or comment does not exist."""
+    ctrl = FreeboxOSCtrl()
+    ctrl.conf.resp_save = False
+    ctrl.conf.delete_pfwd_targets = ["NonExistentRule"]
+
+    pfwd = MagicMock(id=1, comment="SSH")
+
+    with patch(
+        "fbxosctrl.FbxPortForwardings",
+        return_value=[pfwd],
+    ), patch.object(
+        ctrl.srv_port, "delete_port"
+    ) as mock_delete, pytest.raises(SystemExit) as exc_info:
+        ctrl.srv_port.delete_port_forwardings()
+
+    assert exc_info.value.code == 1
+    mock_delete.assert_not_called()
