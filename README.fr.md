@@ -48,7 +48,7 @@ Pour éviter de saisir `python3 fbxosctrl.py -c ~/.fbxosctrl` et d'activer manue
 chmod +x fbxosctrl.sh
 
 # 2. (Optionnel) Créer un lien symbolique global dans votre PATH
-sudo ln -sf "\$(pwd)/fbxosctrl.sh" /usr/local/bin/fbxosctrl
+sudo ln -sf "$(pwd)/fbxosctrl.sh" /usr/local/bin/fbxosctrl
 
 # 3. Exécuter les commandes directement depuis n'importe où
 fbxosctrl --sinfo
