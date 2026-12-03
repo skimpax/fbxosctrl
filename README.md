@@ -118,21 +118,29 @@ python3 fbxosctrl.py -c ~/.fbxosctrl --dhcpleases --save
 python3 fbxosctrl.py -c ~/.fbxosctrl --dhcpleases --archive --csv > archived_leases.csv
 ```
 
-### Bulk Port Forwarding Management (`--load-yaml`)
+### Port Forwarding Management (`--load-yaml`, `--enable-pfwd`, `--disable-pfwd`, `--delete-pfwd`)
 
-Define your port forwarding rules in a YAML file (see `example_ports.yaml`) using the top-level `ports` key, then load them into your Freebox:
-
-> **Warning:** Running `--load-yaml` will **delete all existing port forwardings** on your Freebox before applying the rules from the YAML file.
+You can manage individual port forwardings by their **numeric ID** or **exact comment**, or apply bulk actions:
 
 ```bash
-# Replace all port forwardings with those defined in example_ports.yaml
-python3 fbxosctrl.py -c ~/.fbxosctrl --load-yaml example_ports.yaml
+# List port forwardings (shows rule IDs and comments)
+python3 fbxosctrl.py -c ~/.fbxosctrl --pfwd
 
-# Bulk actions on existing port forwardings
+# Enable, disable, or delete specific port forwarding(s) by ID or comment
+python3 fbxosctrl.py -c ~/.fbxosctrl --disable-pfwd 3
+python3 fbxosctrl.py -c ~/.fbxosctrl --enable-pfwd "Web Server (HTTPS)"
+python3 fbxosctrl.py -c ~/.fbxosctrl --delete-pfwd 3 "Old Test Rule"
+
+# Bulk actions on all existing port forwardings
 python3 fbxosctrl.py -c ~/.fbxosctrl --enable-all-pfwds
 python3 fbxosctrl.py -c ~/.fbxosctrl --disable-all-pfwds
 python3 fbxosctrl.py -c ~/.fbxosctrl --delete-all-pfwds
+
+# Replace all port forwardings with those defined in example_ports.yaml
+python3 fbxosctrl.py -c ~/.fbxosctrl --load-yaml example_ports.yaml
 ```
+
+> **Warning:** Running `--load-yaml` will **delete all existing port forwardings** on your Freebox before applying the rules from the YAML file.
 
 #### YAML File Structure (`example_ports.yaml`)
 
@@ -189,7 +197,13 @@ ports:
 | `--dhcpleases` | List active DHCP leases |
 | `--dhcpstleases` | List static DHCP leases |
 | `--pfwd` | List configured port forwardings |
-| `--load-yaml <file>` | Bulk-manage / load port forwardings from a YAML file |
+| `--enable-pfwd ID_OR_NAME [...]` | Enable specific port forwarding(s) by ID or exact comment |
+| `--disable-pfwd ID_OR_NAME [...]` | Disable specific port forwarding(s) by ID or exact comment |
+| `--delete-pfwd ID_OR_NAME [...]` | Delete specific port forwarding(s) by ID or exact comment |
+| `--enable-all-pfwds` | Enable all port forwardings |
+| `--disable-all-pfwds` | Disable all port forwardings |
+| `--delete-all-pfwds` | Delete all port forwardings |
+| `--load-yaml LOAD_YAML` | Load / bulk-manage port forwardings from a YAML file |
 
 ### Calls & Contacts
 
