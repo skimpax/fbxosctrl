@@ -950,27 +950,6 @@ class FbxServicePortForwarding(FbxService):
             raise FbxException('Request failure: {}'.format(resp))
         return 0
 
-    def add_port_forwardings(self):
-        """TODO: Add specific port forwarding"""
-        print("TODO: Add specific port forwarding")
-        self._pfwds = self.load_from_archive()
-        if len(self._pfwds) == 0:
-            print('No port forwardings')
-            return 0
-        if self._conf.resp_save:
-            self._pfwds.save_to_db()
-        pass
-
-    def delete_port_forwardings(self):
-        """TODO: Delete specific port forwarding"""
-        print("TODO: Delete specific port forwarding")
-        if len(self._pfwds) == 0:
-            print('No port forwardings')
-            return 0
-        if self._conf.resp_save:
-            self._pfwds.save_to_db()
-        pass
-
     def disable_port_forwardings(self):
         """Disable specific port forwarding(s) by ID."""
         pfwd_ids = getattr(self._conf, 'disable_pfwd_ids', [])
@@ -1541,23 +1520,6 @@ class FreeboxOSCli:
             help='Load config from yaml')
 
         group.add_argument(
-            '--disable-pfwd',
-            default=None,
-            dest='disable_pfwds',
-            nargs='+',
-            type=int,
-            metavar='ID',
-            help='disable specific port forwarding(s) by ID')
-        group.add_argument(
-            '--enable-pfwd',
-            default=None,
-            dest='enable_pfwds',
-            nargs='+',
-            type=int,
-            metavar='ID',
-            help='enable specific port forwarding(s) by ID')
-
-        group.add_argument(
             '--delete-pfwd',
             default=None,
             dest='delete_pfwds',
@@ -1711,12 +1673,6 @@ class FreeboxOSCli:
         if argsdict.get('restore'):
             self._ctrl.conf.resp_restore = True
         del argsdict['restore']
-
-        if argsdict.get('disable_pfwds'):
-            self._ctrl.conf.disable_pfwd_ids = argsdict['disable_pfwds']
-
-        if argsdict.get('enable_pfwds'):
-            self._ctrl.conf.enable_pfwd_ids = argsdict['enable_pfwds']
 
         if argsdict.get('delete_pfwds'):
             self._ctrl.conf.delete_pfwd_targets = argsdict['delete_pfwds']
