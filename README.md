@@ -48,7 +48,7 @@ To avoid typing `python3 fbxosctrl.py -c ~/.fbxosctrl` and activating the virtua
 chmod +x fbxosctrl.sh
 
 # 2. (Optional) Create a global symlink in your PATH
-sudo ln -sf "\$(pwd)/fbxosctrl.sh" /usr/local/bin/fbxosctrl
+sudo ln -sf "$(pwd)/fbxosctrl.sh" /usr/local/bin/fbxosctrl
 
 # 3. Run commands directly from anywhere
 fbxosctrl --sinfo
