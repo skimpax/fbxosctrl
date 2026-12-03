@@ -48,15 +48,16 @@ Pour éviter de saisir `python3 fbxosctrl.py -c ~/.fbxosctrl` et d'activer manue
 chmod +x fbxosctrl.sh
 
 # 2. (Optionnel) Créer un lien symbolique global dans votre PATH
-sudo ln -sf "$(pwd)/fbxosctrl.sh" /usr/local/bin/fbxosctrl
+sudo ln -sf "\$(pwd)/fbxosctrl.sh" /usr/local/bin/fbxosctrl
 
 # 3. Exécuter les commandes directement depuis n'importe où
 fbxosctrl --sinfo
+fbxosctrl --ip                  # Raccourci pour --dhcpleases (liste compacte des IP/baux)
 fbxosctrl --pfwd --yaml > port_forwardings.yaml
 fbxosctrl --dhcpleases --csv > dhcp_leases.csv
 ```
 
-> **Astuce :** Le wrapper utilise automatiquement `.venv/bin/python` (s'il est présent) et définit `~/.fbxosctrl` comme répertoire de configuration par défaut. Vous pouvez surcharger ce chemin à tout moment avec `-c /autre/chemin` ou via la variable d'environnement `FBXOSCTRL_CONF`.
+> **Astuce :** Le wrapper utilise automatiquement `.venv/bin/python` (s'il est présent), définit `~/.fbxosctrl` comme répertoire de configuration par défaut et propose le raccourci `--ip` pour afficher rapidement la liste des baux DHCP connectés/déconnectés (également compatible avec `--archive`). Vous pouvez surcharger le chemin de configuration à tout moment avec `-c /autre/chemin` ou via la variable d'environnement `FBXOSCTRL_CONF`.
 
 ---
 
