@@ -165,7 +165,7 @@ class FbxConfiguration:
         url = '{freebox_addr}{api_base_url}v{major_api_version}'.format(
             freebox_addr=self.freebox_address,
             api_base_url=self._addr_params['api_base_url'],
-            major_api_version=self._addr_params['api_version'][:1])
+            major_api_version=self._addr_params['api_version'].split('.')[0])
         if api_url:
             if api_url[0] != '/':
                 url += '/'
@@ -724,15 +724,45 @@ class FbxServiceConnection(FbxService):
         print('   - Signal:    {}'.format(resp.result['sfp_has_signal']))
         print('   - Alim:      {}'.format(resp.result['sfp_alim_ok']))
         # print('   - Powered:   {}'.format(resp.result['sfp_has_power_report']))
-        if resp.result['link'] != True:
-            print('   - Link:      {}'.format(resp.result['link']))
+        if resp.result.get('link') != True:
+            print('   - Link:      {}'.format(resp.result.get('link')))
         else:
             print(' - Link:')
-            print('   - Tx:  {} dB'.format(resp.result['sfp_pwr_tx']/100))
-            print('   - Rx:  {} dB'.format(resp.result['sfp_pwr_rx']/100))
-
+            tx = resp.result.get('sfp_pwr_tx')
+            rx = resp.result.get('sfp_pwr_rx')
+            if tx is not None:
+                print('   - Tx:  {} dB'.format(tx/100))
+            else:
+                print('   - Tx:  N/A')
+            if rx is not None:
+                print('   - Rx:  {} dB'.format(rx/100))
+            else:
+                print('   - Rx:  N/A')
         return True
 
+
+    def get_ipv6_delegations(self):
+        """Retrieve the IPv6 delegations (prefixes assigned to the router)"""
+        uri = '/connection/ipv6/config/'
+        resp = self._http.get(uri)
+        if self._conf.resp_as_json:
+            return resp.whole_content
+
+        print('IPv6 Configuration:')
+        print('  - Enabled:  {}'.format(resp.result.get('ipv6_enabled', False)))
+        print('  - Firewall: {}'.format(resp.result.get('ipv6_firewall', False)))
+        print('  - IPv6 LL:  {}'.format(resp.result.get('ipv6ll', 'Unknown')))
+        print('IPv6 Delegations:')
+        delegations = resp.result.get('delegations', [])
+        if not delegations:
+            print('  No IPv6 delegations found.')
+            return True
+
+        for deleg in delegations:
+            prefix = deleg.get('prefix', 'Unknown')
+            next_hop = deleg.get('next_hop', '')
+            print('  - Prefix: {} | Next Hop: {}'.format(prefix, next_hop if next_hop else 'N/A'))
+        return True
 
 class FbxServiceStorage(FbxService):
     """Storage domain"""
@@ -913,7 +943,10 @@ class FbxServiceDhcp(FbxService):
         resp = self._http.get(uri)
 
         if not resp.success:
-            raise FbxException('Request failure: {}'.format(resp))
+            if resp.error_code in ('service_unavailable', 'dhcp_disabled', 'internal_error'):
+                print('DHCP server is disabled (likely Bridge Mode). No leases to display.')
+                return 0
+            raise FbxException('Request failure: {} - {}'.format(resp.error_code, resp.error_msg))
 
         # json response format
         if self._conf.resp_as_json:
@@ -1288,6 +1321,11 @@ class FreeboxOSCli:
             action='store_true',
             help='display the line media (ADSL/Fiber) information')
         group.add_argument(
+            '--ipv6',
+            default=argparse.SUPPRESS,
+            action='store_true',
+            help='display the current IPv6 delegations and prefixes')
+        group.add_argument(
             '--dlist',
             default=argparse.SUPPRESS,
             action='store_true',
@@ -1321,6 +1359,7 @@ class FreeboxOSCli:
             'sinfo': self._ctrl.srv_system.get_system_info,
             'einfo': self._ctrl.srv_connection.get_line_ethernet_info,
             'linfo': self._ctrl.srv_connection.get_line_media_info,
+            'ipv6': self._ctrl.srv_connection.get_ipv6_delegations,
             'dlist': self._ctrl.srv_storage.get_connected_drives,
             'dspace': self._ctrl.srv_storage.get_storage_status,
             'tlist': self._ctrl.srv_download.get_downloads_list,
@@ -1369,5 +1408,8 @@ if __name__ == '__main__':
         ctrl.conf.load(want_regapp)
 
         rc = cli.dispatch(args)
+        if isinstance(rc, dict):
+            print(json.dumps(rc, sort_keys=True))
+            sys.exit(0)
 
         sys.exit(rc)
